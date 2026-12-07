@@ -1,5 +1,6 @@
 import { whatsapp } from "./components";
 import "./plantao.css";
+import Headset from "./Headset";
 
 export const metadata = {
   title: "Plantão técnico para provedores",
@@ -12,9 +13,9 @@ export default function Home() {
       <header className="p-bar"><a href="#inicio" aria-label="ATSOC, início"><img src="/logo-transparent.png" alt="ATSOC" /></a><nav aria-label="Navegação principal"><a href="#operacao">Operação</a><a href="#relatorio">Relatórios</a><a href="#contato">Contato</a></nav></header>
       <section className="p-hero" id="inicio">
         <div><p className="p-label">Suporte remoto para provedores</p><h1>Seu provedor,<br />depois do<br /><em>expediente.</em></h1>
-        <p>Seu assinante fala com um técnico com capacidade N2/N3 desde o primeiro contato. Atendemos em nome do seu provedor, nos sistemas que sua equipe já usa.</p>
+        <p>Seu assinante fala com um técnico experiente em telecom. Quem inicia o atendimento acompanha o caso até o fim, sem transferências. Atendemos em nome do seu provedor, nos sistemas que sua equipe já usa.</p>
         <a className="p-button" href={whatsapp}>Conversar no WhatsApp</a></div>
-        <img className="p-head" src="/plantao-headset.webp" alt="" />
+        <Headset />
       </section>
       <section id="operacao" className="p-operation"><figure><img src="/plantao-equipe.webp" alt="Ilustração de uma equipe em atendimento no plantão" /><figcaption>Imagem ilustrativa</figcaption></figure>
         <div className="p-duo"><h2>Quem assume<br />seu plantão</h2><p>Nossa equipe traz cinco anos de experiência em telecom e suporte. Com os acessos liberados pelo provedor, investigamos o que pode ser tratado remotamente e registramos os testes no próprio chamado.</p></div></section>
