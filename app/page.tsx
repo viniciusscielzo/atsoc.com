@@ -1,186 +1,28 @@
-import Link from "next/link";
-import { CTA, Shell, whatsapp } from "./components";
+import { whatsapp } from "./components";
+import "./plantao.css";
+
+export const metadata = {
+  title: "Plantão técnico para provedores",
+  robots: { index: false, follow: false },
+};
+
 export default function Home() {
   return (
-    <Shell active="/">
-      <section className="hero">
-        <div className="container hero-grid">
-          <div className="hero-left">
-            <span className="eyebrow">
-              Seu provedor atende quando o cliente mais precisa?
-            </span>
-            <h1>
-              Cliente sem resposta perde confiança. Provedor sem suporte perde cliente.
-            </h1>
-            <p>
-              A ATSOC mantém o atendimento técnico do seu provedor ativo fora do
-              horário comercial ou 24/7. Sua base recebe suporte, sua equipe ganha
-              fôlego e sua operação cresce com mais controle.
-            </p>
-            <div className="hero-actions">
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-primary"
-              >
-                Solicitar diagnóstico gratuito
-              </a>
-              <Link href="/servicos" className="btn btn-secondary">
-                Conhecer os serviços
-              </Link>
-            </div>
-            <div className="hero-tags">
-              <span>Suporte fora do horário</span>
-              <span>Operação 24/7</span>
-              <span>Foco em redução de churn</span>
-            </div>
-            <div className="decision-proof" aria-label="Diferenciais principais">
-              <div><strong>24/7</strong><span>Cobertura disponível</span></div>
-              <div><strong>N1 + N2</strong><span>Atendimento técnico</span></div>
-              <div><strong>Flexível</strong><span>Escopo sob medida</span></div>
-            </div>
-          </div>
-          <div className="hero-right">
-            <div className="panel operation-panel">
-              <span className="panel-kicker">
-                Operação orientada por experiência
-              </span>
-              <h2>Seu suporte continua. Sua equipe respira.</h2>
-              <p className="panel-intro">
-                Uma extensão da sua operação, com processo, proximidade e visão
-                gerencial.
-              </p>
-              <div className="operation-list">
-                <div className="operation-row">
-                  <span className="operation-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M17 3h4v4"/></svg>
-                  </span>
-                  <div>
-                    <h3>Cobertura flexível</h3>
-                    <p>Fora do horário comercial ou operação completa 24/7.</p>
-                  </div>
-                </div>
-                <div className="operation-row">
-                  <span className="operation-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 13h3v6H5a1 1 0 0 1-1-1zM20 13h-3v6h2a1 1 0 0 0 1-1z"/><path d="M17 19c0 2-2 2-4 2"/></svg>
-                  </span>
-                  <div>
-                    <h3>Atendimento especializado</h3>
-                    <p>
-                      Triagem técnica e resolução alinhadas à realidade do seu
-                      ISP.
-                    </p>
-                  </div>
-                </div>
-                <div className="operation-row">
-                  <span className="operation-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/><path d="M3 20h18"/></svg>
-                  </span>
-                  <div>
-                    <h3>Gestão com evidências</h3>
-                    <p>
-                      Indicadores, recorrências e oportunidades para proteger a
-                      base.
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="panel-badges">
-                <span>Menos atrito</span>
-                <span>Mais controle</span>
-                <span>Mais retenção</span>
-              </div>
-            </div>
-          </div>
-        </div>
+    <main className="plantao">
+      <header className="p-bar"><a href="#inicio" aria-label="ATSOC, início"><img src="/logo-transparent.png" alt="ATSOC" /></a><nav aria-label="Navegação principal"><a href="#operacao">Operação</a><a href="#relatorio">Relatórios</a><a href="#contato">Contato</a></nav></header>
+      <section className="p-hero" id="inicio">
+        <div><p className="p-label">Suporte remoto para provedores</p><h1>Seu provedor,<br />depois do<br /><em>expediente.</em></h1>
+        <p>Seu assinante fala com um técnico com capacidade N2/N3 desde o primeiro contato. Atendemos em nome do seu provedor, nos sistemas que sua equipe já usa.</p>
+        <a className="p-button" href={whatsapp}>Conversar no WhatsApp</a></div>
+        <img className="p-head" src="/plantao-headset.webp" alt="" />
       </section>
-      <section className="overview">
-        <div className="container">
-          <div className="section-heading center">
-            <span className="eyebrow">O que entregamos</span>
-            <h2>
-              Uma estrutura de suporte que cabe na realidade do seu provedor.
-            </h2>
-            <p>
-              Você não contrata apenas atendimento. Recebe continuidade,
-              consistência e visão para transformar o suporte em proteção de
-              receita.
-            </p>
-          </div>
-          <div className="cards-3">
-            <Link href="/servicos" className="feature-card feature-card-link">
-              <h3>Suporte especializado</h3>
-              <p>
-                Atendimento remoto N1 e N2 com linguagem aderente à realidade
-                dos provedores.
-              </p>
-              <span>Conhecer serviços</span>
-            </Link>
-            <Link href="/como-funciona" className="feature-card feature-card-link">
-              <h3>Implantação clara</h3>
-              <p>
-                Do diagnóstico à ativação, com processos, acessos e
-                responsabilidades definidos.
-              </p>
-              <span>Ver como funciona</span>
-            </Link>
-            <Link href="/diferenciais" className="feature-card feature-card-link">
-              <h3>Gestão e retenção</h3>
-              <p>
-                Relatórios, leitura de recorrências e condução orientada à
-                experiência do cliente.
-              </p>
-              <span>Ver diferenciais</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-      <section className="importance">
-        <div className="container importance-grid">
-          <div>
-            <span className="eyebrow">Quando a ATSOC faz sentido</span>
-            <h2>O problema não começa no cancelamento. Começa muito antes.</h2>
-            <p>
-              Chamados sem retorno, atendimento interrompido e equipe
-              sobrecarregada desgastam a percepção de valor até o cliente
-              decidir sair.
-            </p>
-            <ul className="bullets">
-              <li>Clientes ficam sem resposta fora do horário</li>
-              <li>A equipe interna vive apagando incêndios</li>
-              <li>
-                Há muitos chamados, mas pouca inteligência sobre as causas
-              </li>
-              <li>Crescer passou a pressionar a qualidade da operação</li>
-            </ul>
-          </div>
-          <div className="info-grid">
-            <div className="info-card">
-              <h3>Continuidade</h3>
-              <p>Atendimento quando sua equipe interna não está disponível.</p>
-            </div>
-            <div className="info-card">
-              <h3>Eficiência</h3>
-              <p>Mais resolução remota e menos deslocamento desnecessário.</p>
-            </div>
-            <div className="info-card">
-              <h3>Visibilidade</h3>
-              <p>Leitura executiva dos gargalos e recorrências.</p>
-            </div>
-            <div className="info-card">
-              <h3>Escala</h3>
-              <p>Base operacional para crescer sem perder qualidade.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <CTA
-        eyebrow="Próximo passo"
-        title="Descubra onde seu suporte está perdendo eficiência e clientes."
-        copy="Em uma conversa objetiva, entendemos seu cenário e mostramos como a ATSOC pode apoiar sua operação."
-        label="Solicitar diagnóstico gratuito"
-      />
-    </Shell>
+      <section id="operacao" className="p-operation"><figure><img src="/plantao-equipe.webp" alt="Ilustração de uma equipe em atendimento no plantão" /><figcaption>Imagem ilustrativa</figcaption></figure>
+        <div className="p-duo"><h2>Quem assume<br />seu plantão</h2><p>Nossa equipe traz cinco anos de experiência em telecom e suporte. Com os acessos liberados pelo provedor, investigamos o que pode ser tratado remotamente e registramos os testes no próprio chamado.</p></div></section>
+      <section className="p-case"><div><p className="p-label">Exemplo de atendimento</p><h2>“Toda noite a internet cai.”</h2></div>
+        <div><details open><summary>O que investigamos</summary><p>Confirmamos quais aparelhos perderam acesso e em quais horários. Comparamos o relato com o histórico disponível nos sistemas do provedor.</p></details>
+        <details><summary>Quando acionar campo ou NOC</summary><p>Se a investigação indicar falha física ou de rede, encaminhamos ao responsável o histórico, os testes realizados e as evidências disponíveis.</p></details></div></section>
+      <section id="relatorio" className="p-duo p-report"><div><p className="p-label">Acompanhamento da operação</p><h2>Seu relatório<br />mensal</h2></div><div><h3>Motivos de contato</h3><p>Veja quais demandas levaram os assinantes a acionar o suporte no período.</p><h3>Clientes que voltaram a chamar</h3><p>Identifique recorrências e pontos que merecem a atenção da sua equipe.</p></div></section>
+      <footer id="contato"><p className="p-label">Converse com a ATSOC</p><h2>Como funciona o plantão<br />do seu provedor hoje?</h2><p>Traga um chamado recente e os horários que precisa cobrir. Vamos entender sua operação antes de desenhar a proposta.</p><a href={whatsapp} className="p-button">Contar meu cenário no WhatsApp</a></footer>
+    </main>
   );
 }
