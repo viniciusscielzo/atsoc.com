@@ -116,8 +116,8 @@ export default function Contato() {
                     </option>
                     <option>Suporte fora do horário</option>
                     <option>Operação 24/7</option>
-                    <option>Atendimento N1 e N2</option>
-                    <option>Conecta Base</option>
+                    <option>Suporte técnico remoto</option>
+                    <option>Conecta Base (contato ativo)</option>
                     <option>Quero entender a solução completa</option>
                   </select>
                 </div>

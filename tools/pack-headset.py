@@ -31,6 +31,13 @@ def prepared(path, size):
 for label, size in [("headset",1200),("headset-mobile",600)]:
     prepared(args.poster,size).save(args.out/f"{label}.webp",quality=88,method=5)
 
+# A single small texture supplies every angle while the detailed sheets arrive.
+tile = 224
+overview = Image.new("RGBA", (8*tile, 6*tile))
+for i, pose in enumerate(angles):
+    overview.paste(prepared(pose, tile), ((i % 8)*tile, (i // 8)*tile))
+overview.save(args.out/"rotation.webp", quality=76, method=6)
+
 for variant, size, quality in [("wide",704,82),("compact",448,78)]:
     folder=args.out/variant
     folder.mkdir(exist_ok=True)

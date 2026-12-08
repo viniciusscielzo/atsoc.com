@@ -1,16 +1,12 @@
 import Atendimentos from "./Atendimentos";
 import Feedback from "./Feedback";
+import SignalField from "./SignalField";
 import s from "./chapters.module.css";
 
-export const sectionNavigation = [
-  ["Home", "#inicio"], ["Serviços", "#solucoes"], ["Como funciona", "#operacao"],
-  ["Diferenciais", "#atendimentos"], ["Sobre", "#sobre"], ["Contato", "#contato"],
-];
-
 const solutions = [
-  ["Plantão fora do horário comercial", "O provedor define quando encerra o atendimento interno. A ATSOC assume a partir desse horário, atende em nome da sua marca e deixa o histórico no sistema que sua equipe já utiliza."],
-  ["Ampliação da cobertura", "A parceria pode começar à noite ou aos fins de semana. Com os primeiros relatórios em mãos, avaliamos juntos quais outros períodos precisam de cobertura e desenhamos a escala."],
-  ["Conecta Base · contato ativo", "Também podemos procurar o assinante depois de uma visita ou de vários contatos pelo mesmo motivo. O retorno ajuda o provedor a identificar pendências e decidir o próximo passo."],
+  ["Escolher o primeiro turno", "Conte qual horário fica descoberto, quantos chamados costumam chegar e o que sua equipe precisa encontrar registrado na manhã seguinte. Com isso, combinamos a cobertura inicial."],
+  ["Preparar a entrada do plantão", "Seu provedor libera os acessos nos sistemas que já usa. Antes do primeiro turno, alinhamos como atender em nome da sua marca e quem acionar quando o caso precisa de campo ou de NOC."],
+  ["Decidir se vale ampliar", "Depois dos primeiros plantões, você pode ler as conversas e acompanhar os relatórios mensais. Se a qualidade fizer sentido para o seu provedor, definimos juntos os próximos horários."],
 ];
 const topics = [
   ["Motivos de contato", "Quais problemas levaram os assinantes a procurar o suporte?"],
@@ -27,15 +23,12 @@ function Operation() {
   return (
     <section id="operacao" className={s.operation} aria-labelledby="operation-heading">
       <div className={s.wrap}>
-        <nav className={s.contents} aria-label="Seções desta página">
-          <a href="#atendimentos">Atendimentos</a><a href="#solucoes">Soluções</a><a href="#relatorios">Relatórios</a><a href="#feedback">Feedback em áudio</a><a href="#sobre">Sobre a ATSOC</a>
-        </nav>
         <div className={s.opGrid}>
           <div className={s.opCopy}>
             <p className={s.kicker}>Operação fora do horário comercial</p>
             <h2 id="operation-heading" className={s.heading}>Fim do expediente.<br /><em>Início do plantão.</em></h2>
-            <p className={s.lead}>Sua equipe encerra o dia. Seu assinante ainda precisa de internet para trabalhar, estudar ou falar com a família. É nessa hora que a ATSOC assume.</p>
-            <p className={s.body}>Um técnico com experiência em telecom atende em nome do provedor, acompanha o caso até o fim e registra os testes no sistema que sua equipe já usa. Se for preciso acionar campo ou NOC, o histórico segue junto.</p>
+            <p className={s.lead}>É domingo à noite. Um assinante chama porque a conexão voltou a cair. Sua equipe já encerrou o turno. Quem vai ler o histórico e investigar com ele?</p>
+            <p className={s.body}>No plantão da ATSOC, um técnico com experiência em telecom atende em nome do seu provedor. Ele consulta os chamados anteriores, faz os testes com o assinante e acompanha o atendimento até o fim. Se o caso exige campo ou NOC, sua equipe recebe o que já foi apurado.</p>
             <a className={s.textLink} href="#atendimentos">Acompanhar um atendimento <span aria-hidden="true">↓</span></a>
           </div>
           <figure className={s.opPhoto}>
@@ -55,9 +48,9 @@ function Solutions() {
       <div className={s.wrap}>
         <div className={s.servicesGrid}>
           <div>
-            <p className={s.kicker}>Soluções para provedores</p>
-            <h2 id="solutions-title" className={s.heading}>Por onde faz sentido <em>começar?</em></h2>
-            <p className={s.lead}>O ponto de partida costuma ser o horário mais descoberto. A ampliação vem quando o provedor conhece a qualidade do atendimento.</p>
+            <p className={s.kicker}>Como contratar o suporte</p>
+            <h2 id="solutions-title" className={s.heading}>Comece por <em>um plantão.</em></h2>
+            <p className={s.lead}>Qual turno você gostaria de tirar das costas da sua equipe? Podemos começar por ele. Você acompanha o trabalho antes de decidir se quer ampliar a cobertura.</p>
           </div>
           <div className={s.servicesList}>
             {solutions.map(([title, copy], i) => (
@@ -79,9 +72,9 @@ function Reports() {
       <div className={s.wrap}>
         <div className={s.reportGrid}>
           <div className={s.reportCopy}>
-            <p className={s.kicker}>Inteligência operacional</p>
+            <p className={s.kicker}>Relatório mensal</p>
             <h2 id="report-heading" className={s.heading}>Por que o assinante <em>ligou de novo?</em></h2>
-            <p className={s.lead}>Todo mês, reunimos os registros do atendimento para o provedor enxergar o que se repete, onde a equipe precisou intervir e quais casos merecem atenção.</p>
+            <p className={s.lead}>Cada conversa deixa um registro no seu sistema. No fim do mês, reunimos esses registros para que você veja quais problemas voltaram, o que o plantão resolveu e o que sua equipe precisa acompanhar.</p>
           </div>
           <article className={s.sheet} aria-label="Estrutura ilustrativa do relatório mensal">
             <div className={s.sheetTop}><b>ATSOC</b><span>Operações / Mensal</span></div>
@@ -128,19 +121,20 @@ export default function Chapters({ contact, allowLocalPreview }: { contact: stri
     <div className={s.chapters}>
       <Operation />
       <Atendimentos />
-      <Solutions />
       <Reports />
-      <Feedback allowLocalPreview={allowLocalPreview} />
       <About />
+      <Feedback allowLocalPreview={allowLocalPreview} />
+      <Solutions />
       <section id="contato" className={s.contact} aria-labelledby="contact-title">
+        <SignalField subdued />
         <div className={s.wrap}>
           <div className={s.contactGrid}>
             <div><p className={s.kicker}>Conversa com a ATSOC</p>
               <h2 id="contact-title" className={s.heading}>Qual chamado você gostaria <em>que a gente assumisse?</em></h2>
             </div>
             <div className={s.contactCopy}>
-              <p>Traga uma situação real do seu plantão. Vamos conversar sobre o que aconteceu, entender se a ATSOC se encaixa na sua operação e, a partir daí, desenhar uma proposta.</p>
-              <a className={s.contactLink} href={contact} target="_blank" rel="noreferrer">Conversar no WhatsApp <span aria-hidden="true">↗</span></a>
+              <p>Conte no WhatsApp o que aconteceu, em qual horário e quantos chamados costumam chegar nesse turno. A gente conversa sobre como atenderia o seu caso e, se fizer sentido para os dois lados, prepara uma proposta.</p>
+              <a className={s.contactLink} href={contact} target="_blank" rel="noreferrer">Conversar no WhatsApp <span aria-hidden="true">↗︎</span></a>
             </div>
           </div>
         </div>

@@ -39,10 +39,10 @@ export default function Diferenciais() {
               </p>
             </article>
             <article className="feature-card">
-              <h3>Atuação ativa, não só reativa</h3>
+              <h3>Histórico para campo e NOC</h3>
               <p>
-                Com o Conecta Base, antecipamos insatisfação, risco de churn e
-                oportunidades de upgrade.
+                Quando o atendimento exige uma visita ou atuação da equipe de redes,
+                registramos os testes e o motivo do encaminhamento no sistema do provedor.
               </p>
             </article>
           </div>

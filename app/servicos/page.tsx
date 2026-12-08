@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CTA, PageHero, Shell } from "../components";
 const items = [
   [
@@ -9,8 +10,8 @@ const items = [
     "Atendimento contínuo, processos definidos e escala para provedores que não podem deixar o cliente esperando.",
   ],
   [
-    "Atendimento N1 e N2",
-    "Triagem técnica, diagnóstico remoto e resolução com linguagem alinhada à realidade de cada provedor.",
+    "Suporte técnico remoto",
+    "O mesmo técnico investiga o chamado, orienta o assinante e documenta o atendimento no sistema do provedor.",
   ],
   [
     "Gestão e inteligência",
@@ -19,10 +20,6 @@ const items = [
   [
     "Retenção na jornada",
     "Cada contato é conduzido para reduzir atrito, recuperar confiança e proteger a permanência do cliente.",
-  ],
-  [
-    "Conecta Base",
-    "Contato ativo para antecipar insatisfação, identificar risco de churn e abrir oportunidades de upgrade.",
   ],
 ];
 export default function Servicos() {
@@ -92,6 +89,13 @@ export default function Servicos() {
               <p>Experiência que protege a base.</p>
             </div>
           </div>
+        </div>
+      </section>
+      <section className="section">
+        <div className="container rich-text">
+          <h2>Conecta Base</h2>
+          <p>Para procurar assinantes depois de visitas ou de chamados recorrentes, conheça nosso serviço de contato ativo. A contratação é separada do plantão de suporte.</p>
+          <Link className="btn btn-primary" href="/conecta-base">Conhecer o Conecta Base</Link>
         </div>
       </section>
       <CTA

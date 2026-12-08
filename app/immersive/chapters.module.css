@@ -8,9 +8,9 @@
   background: var(--light);
   color: var(--ink);
 }
-.chapters section { scroll-margin-block-start: .5rem; }
+.chapters section { scroll-margin-block-start: calc(var(--mast-height) + .5rem); }
 .wrap { max-width: 94rem; margin-inline: auto; padding-inline: var(--pad); }
-.kicker, .contents, .sheetTop, .sheetFoot, .voiceMeta, .opPhoto figcaption, .caseChoices legend {
+.kicker, .sheetTop, .sheetFoot, .voiceMeta, .opPhoto figcaption, .caseChoices legend {
   font-size: .76rem; line-height: 1.4; letter-spacing: .105em; font-weight: 650;
 }
 .kicker { color: #48647b; text-transform: uppercase; }
@@ -22,13 +22,7 @@
 .lead { font-size: clamp(1.08rem, 1.42vw, 1.46rem); line-height: 1.52; letter-spacing: -.025em; max-width: 45ch; }
 .body { max-width: 54ch; font-size: clamp(.99rem,1.08vw,1.14rem); line-height: 1.64; color: var(--muted); }
 .chapters :focus-visible { outline: 3px solid #167db1; outline-offset: 4px; }
-.contents {
-  display: flex; align-items: center; gap: .5rem clamp(1.15rem, 3.2vw, 4rem);
-  padding-block: .7rem; border-bottom: 1px solid var(--rule); flex-wrap: wrap;
-  color: #38536c; font-size: .86rem; letter-spacing: .005em; font-weight: 550;
-}
-.contents a { display: inline-flex; align-items: center; min-height: 42px; }
-.contents a:hover,.chapters .textLink:hover { text-decoration: underline; text-underline-offset: .26em; }
+.chapters .textLink:hover { text-decoration: underline; text-underline-offset: .26em; }
 .operation { background: var(--light); }
 .opGrid, .caseLayout, .servicesGrid, .reportGrid, .voiceGrid, .aboutGrid, .contactGrid {
   display: grid; align-items: center; gap: clamp(2rem, 5.5vw, 6.5rem); padding-block: var(--space);
@@ -128,7 +122,8 @@ details[open] .plus::after { transform: rotate(0); }
 .future { border-top: 1px solid #bac3c2; padding-block: clamp(2.3rem,4vw,4rem) var(--space); display: grid; grid-template-columns: .5fr 1.5fr; align-items: start; gap: 2.5rem; }
 .future > p:last-child { font-size: clamp(1.85rem,3.75vw,4rem); letter-spacing: -.055em; line-height: 1.12; max-width: 25ch; }
 .future .kicker { margin-top: .45rem; }
-.contact { background: #17374d; color: #f3f7fb; }
+.contact { position: relative; isolation: isolate; background: #17374d; color: #f3f7fb; }
+.contact > .wrap { position: relative; z-index: 1; }
 .contactGrid { grid-template-columns: 1.3fr .7fr; }
 .contact .kicker { color: #b7cfde; }
 .contact .heading { font-size: clamp(2.8rem,5.2vw,6rem); }
@@ -147,7 +142,8 @@ details[open] .plus::after { transform: rotate(0); }
   .footerFrame :global(.footer-contact-area) { grid-template-columns: 1fr; gap: .6rem; }
 }
 @media (max-width: 800px) {
-  .opGrid,.caseLayout,.servicesGrid,.reportGrid,.voiceGrid,.aboutGrid,.contactGrid { grid-template-columns: 1fr; gap: 2rem; }
+  .opGrid,.caseLayout,.servicesGrid,.reportGrid,.voiceGrid,.aboutGrid,.contact > .wrap { position: relative; z-index: 1; }
+.contactGrid { grid-template-columns: 1fr; gap: 2rem; }
   .opPhoto img { height: clamp(17rem,58vw,32rem); }
   .caseChoices { width: 100%; max-width: 100%; }
   .caseIntro .lead,.servicesGrid .lead,.reportCopy .lead,.voiceCopy .lead { max-width: 47ch; }
@@ -158,8 +154,6 @@ details[open] .plus::after { transform: rotate(0); }
   .future { grid-template-columns: 1fr; gap: 1rem; }
 }
 @media (max-width: 630px) {
-  .contents { gap: .1rem 1.05rem; font-size: .82rem; padding-block: .55rem; }
-  .contents a { min-height: 34px; }
   .messages li { max-width: 93%; }
   .footerFrame :global(.footer-grid) { grid-template-columns: 1fr; gap: 1.55rem; }
   .footerFrame :global(.footer-brand) { max-width: 22rem; }
@@ -167,3 +161,14 @@ details[open] .plus::after { transform: rotate(0); }
   .footerFrame :global(.footer-contact-area) { gap: .65rem; }
 }
 @media (prefers-reduced-motion: reduce) { .plus::after { transition: none; } }
+
+@keyframes arrive { from { opacity: .76; transform: translateY(.8rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .messages li {
+      animation: arrive linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
