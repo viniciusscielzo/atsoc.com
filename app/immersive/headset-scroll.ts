@@ -170,7 +170,7 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     }
     if (player && compact !== phone.matches) reset();
     compact = phone.matches;
-    player ??= createPlayer(canvas, compact);
+    player ??= createPlayer(canvas, near, compact);
     if (!player) return;
     track.dataset.motion = "on";
     travel = track.offsetHeight - screen.offsetHeight;
