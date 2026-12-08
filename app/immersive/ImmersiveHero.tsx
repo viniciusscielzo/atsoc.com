@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { bindHeadsetScroll } from "./headset-scroll";
 import styles from "./experience.module.css";
@@ -9,10 +8,11 @@ export default function ImmersiveHero({ contact }: { contact: string }) {
   const track = useRef<HTMLElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const near = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (track.current && screen.current && canvas.current) {
-      return bindHeadsetScroll(track.current, screen.current, canvas.current);
+    if (track.current && screen.current && canvas.current && near.current) {
+      return bindHeadsetScroll(track.current, screen.current, canvas.current, near.current);
     }
   }, []);
 
@@ -25,17 +25,17 @@ export default function ImmersiveHero({ contact }: { contact: string }) {
           </a>
           <nav aria-label="Navegação principal">
             <a href="#operacao">Operação</a>
-            <Link href="/servicos">Soluções</Link>
-            <Link href="/sobre">Sobre</Link>
+            <a href="#solucoes">Soluções</a>
+            <a href="#sobre">Sobre</a>
           </nav>
-          <Link className={styles.headerContact} href="/contato">Contato comercial</Link>
+          <a className={styles.headerContact} href="#contato">Contato comercial</a>
         </header>
 
         <div className={styles.stage}>
           <div className={styles.intro}>
             <p className={styles.eyebrow}>Suporte para provedores de internet</p>
             <h1 id="intro-heading" className={styles.title}>
-              <span className={styles.leftPhrase}><span>Seu provedor</span>{" "}<strong>cresce.</strong></span>{" "}
+              <span><span>Seu provedor</span>{" "}<strong>cresce.</strong></span>{" "}
               <span className={styles.rightPhrase}><span>Sua operação</span>{" "}<strong>evolui.</strong></span>
             </h1>
           </div>
@@ -45,6 +45,11 @@ export default function ImmersiveHero({ contact }: { contact: string }) {
               <img className={styles.poster} src="/immersive/headset.webp" width="1200" height="1200" fetchPriority="high" alt="Headset de atendimento ATSOC em couro azul-marinho e alumínio escovado" />
             </picture>
             <canvas ref={canvas} className={styles.frames} aria-hidden="true" />
+            <div className={styles.passingType} aria-hidden="true">
+              <span>O mesmo técnico,</span>
+              <span>até o fim.</span>
+            </div>
+            <canvas ref={near} className={styles.near} aria-hidden="true" />
           </div>
           <div className={styles.story} aria-hidden="true">
             <p className={styles.eyebrow}>Continuidade no atendimento</p>
@@ -55,7 +60,7 @@ export default function ImmersiveHero({ contact }: { contact: string }) {
         <div className={styles.deck}>
           <p>Atendimento, suporte técnico e inteligência operacional para provedores que desejam crescer com qualidade, eficiência e segurança.</p>
           <div className={styles.actions}>
-            <Link className={styles.primary} href="/servicos">Conheça nossas soluções</Link>
+            <a className={styles.primary} href="#solucoes">Conheça nossas soluções</a>
             <a className={styles.secondary} href={contact}>Fale com um especialista</a>
           </div>
         </div>

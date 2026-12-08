@@ -19,6 +19,7 @@ parser.add_argument("--frames", type=int, default=48)
 parser.add_argument("--indices", default="")
 parser.add_argument("--size", type=int, default=768)
 parser.add_argument("--samples", type=int, default=38)
+parser.add_argument("--depth-mask", action="store_true", help="Render only material between the lettering plane and camera.")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 out = Path(args.output)
 out.mkdir(parents=True, exist_ok=True)
@@ -338,6 +339,30 @@ scene.render.image_settings.color_mode='RGBA'
 scene.render.image_settings.color_depth='8'
 scene.view_settings.view_transform='AgX'
 scene.view_settings.exposure=.10
+if args.depth_mask:
+    # Slice the assembled model in world space. This stays registered to the beauty
+    # render as the near earcup and the headband swing across the text.
+    matte = bpy.data.materials.new("Lettering / near-side matte")
+    matte.use_nodes = True
+    nodes, links = matte.node_tree.nodes, matte.node_tree.links
+    position = nodes.new("ShaderNodeNewGeometry")
+    distance = nodes.new("ShaderNodeVectorMath")
+    distance.operation = 'DOT_PRODUCT'
+    distance.inputs[1].default_value = (cam.location - Vector((0,-.13,.18))).normalized()
+    links.new(position.outputs["Position"], distance.inputs[0])
+    near = nodes.new("ShaderNodeMath")
+    near.operation = 'GREATER_THAN'
+    near.inputs[1].default_value = .06
+    links.new(distance.outputs["Value"], near.inputs[0])
+    layers = nodes.new("ShaderNodeMixShader")
+    links.new(near.outputs[0], layers.inputs[0])
+    links.new(nodes.new("ShaderNodeBsdfTransparent").outputs[0], layers.inputs[1])
+    links.new(nodes.new("ShaderNodeEmission").outputs[0], layers.inputs[2])
+    links.new(layers.outputs[0], nodes.get("Material Output").inputs["Surface"])
+    bpy.context.view_layer.material_override = matte
+    scene.cycles.transparent_max_bounces = 24
+    scene.view_settings.view_transform = 'Raw'
+    scene.view_settings.exposure = 0
 indices = [int(i) for i in args.indices.split(',') if i] or range(args.frames)
 for i in indices:
     p=i/(args.frames-1)

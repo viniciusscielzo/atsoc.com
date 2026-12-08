@@ -12,8 +12,9 @@ type NetworkPreference = EventTarget & { saveData?: boolean; effectiveType?: str
 type DeviceHints = Navigator & { deviceMemory?: number; connection?: NetworkPreference };
 
 /** Cache a small window around the scrub position. A slow transfer never clears the last painted pose. */
-function createPlayer(canvas: HTMLCanvasElement, compact: boolean) {
+function createPlayer(canvas: HTMLCanvasElement, near: HTMLCanvasElement, compact: boolean) {
   const context = canvas.getContext("2d", { alpha: true });
+  const foreground = near.getContext("2d", { alpha: true });
   if (!context) return null;
 
   const tile = compact ? 448 : 704;
@@ -24,24 +25,40 @@ function createPlayer(canvas: HTMLCanvasElement, compact: boolean) {
   let active = true;
   let target = 0;
   let painted = -1;
+  let paintedNear = -1;
   let direction = 1;
   let desiredSheets: number[] = [];
-  canvas.width = canvas.height = tile;
+  canvas.width = canvas.height = near.width = near.height = tile;
+  const depth = new Image();
+  depth.decoding = "async";
+  depth.onload = () => show();
 
   function show() {
     if (!active || !context) return;
     if (target === 0) {
       delete canvas.dataset.painted;
-      painted = -1;
+      delete near.dataset.painted;
+      painted = paintedNear = -1;
       return;
     }
     const sheet = cache.get(Math.floor(target / tilesPerSheet));
-    if (!sheet || painted === target) return;
+    if (!sheet) return;
     const index = target % tilesPerSheet;
-    context.clearRect(0, 0, tile, tile);
-    context.drawImage(sheet, (index % 2) * tile, Math.floor(index / 2) * tile, tile, tile, 0, 0, tile, tile);
-    canvas.dataset.painted = String(target);
-    painted = target;
+    if (painted !== target) {
+      context.clearRect(0, 0, tile, tile);
+      context.drawImage(sheet, (index % 2) * tile, Math.floor(index / 2) * tile, tile, tile, 0, 0, tile, tile);
+      canvas.dataset.painted = String(target);
+      painted = target;
+    }
+    if (!foreground || !depth.naturalWidth || paintedNear === target) return;
+    const maskTile = depth.naturalWidth / 8;
+    foreground.clearRect(0, 0, tile, tile);
+    foreground.drawImage(canvas, 0, 0);
+    foreground.globalCompositeOperation = "destination-in";
+    foreground.drawImage(depth, (target % 8) * maskTile, Math.floor(target / 8) * maskTile, maskTile, maskTile, 0, 0, tile, tile);
+    foreground.globalCompositeOperation = "source-over";
+    near.dataset.painted = String(target);
+    paintedNear = target;
   }
 
   function loadWindow() {
@@ -76,6 +93,7 @@ function createPlayer(canvas: HTMLCanvasElement, compact: boolean) {
 
   return {
     seek(frame: number) {
+      if (foreground && !depth.src) depth.src = "/immersive/near-depth.webp";
       if (frame !== target) direction = frame > target ? 1 : -1;
       target = frame;
       const center = Math.floor(frame / tilesPerSheet);
@@ -88,12 +106,14 @@ function createPlayer(canvas: HTMLCanvasElement, compact: boolean) {
       for (const img of pending.values()) { img.onload = img.onerror = null; }
       pending.clear();
       cache.clear();
+      depth.onload = null;
       delete canvas.dataset.painted;
+      delete near.dataset.painted;
     },
   };
 }
 
-export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, canvas: HTMLCanvasElement) {
+export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, canvas: HTMLCanvasElement, near: HTMLCanvasElement) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const phone = matchMedia("(max-width: 700px)");
   const device = navigator as DeviceHints;
@@ -116,16 +136,20 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     if (!player || travel <= 0) return;
     // Sticky progress follows the document, including keyboard scroll, touch, history restoration and upward scroll.
     const p = clamp(-track.getBoundingClientRect().top / travel);
-    const departure = ease(.57, .995, p);
+    const departure = ease(.66, .995, p);
     const move = ease(.08, .90, p);
-    const first = ease(.12, .40, p);
-    const second = ease(.34, .57, p);
+    const first = ease(.10, .29, p);
+    const second = ease(.65, .81, p);
+    const pass = ease(.21, .33, p) * (1 - ease(.58, .70, p));
+    const cross = ease(.21, .70, p);
     const style = screen.style;
     style.setProperty("--progress", String(p));
     style.setProperty("--intro-opacity", String(1 - first));
     style.setProperty("--intro-y", `-${first * (compact ? 12 : 28)}px`);
     style.setProperty("--next-opacity", String(second));
     style.setProperty("--next-y", `${(1 - second) * 22}px`);
+    style.setProperty("--type-opacity", String(pass));
+    style.setProperty("--type-x", `${(1 - 2 * cross) * (compact ? 46 : 58)}%`);
     style.setProperty("--object-x", `${move * (compact ? 6 : 29)}%`);
     style.setProperty("--object-y", `${move * (compact ? 5 : 8)}%`);
     style.setProperty("--object-scale", String(1 - move * .13 - departure * .14));

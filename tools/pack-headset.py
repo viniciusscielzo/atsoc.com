@@ -10,6 +10,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("frames", type=Path)
 parser.add_argument("poster", type=Path)
 parser.add_argument("out", type=Path)
+parser.add_argument("--near", type=Path, help="The 48 matching renders from --depth-mask.")
 args = parser.parse_args()
 args.out.mkdir(parents=True, exist_ok=True)
 angles = sorted(args.frames.glob("*.png"))
@@ -39,3 +40,11 @@ for variant, size, quality in [("wide",704,82),("compact",448,78)]:
             pose=prepared(path,size)
             atlas.paste(pose,((tile%2)*size,(tile//2)*size))
         atlas.save(folder/f"{group//4:02}.webp",quality=quality,method=5)
+
+if args.near:
+    tiles = 256
+    matte = Image.new("RGBA", (8*tiles, 6*tiles), (255,255,255,0))
+    for i, pose in enumerate(angles):
+        alpha = prepared(args.near / pose.name, tiles).getchannel("A")
+        matte.paste((255,255,255,255), ((i%8)*tiles, (i//8)*tiles, (i%8+1)*tiles, (i//8+1)*tiles), alpha)
+    matte.save(args.out/"near-depth.webp", lossless=True, method=6)

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 type NodePoint = { x: number; y: number; vx: number; vy: number; size: number };
 
-export default function NetworkBackground() {
+export default function NetworkBackground({ contained = false }: { contained?: boolean } = {}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -22,8 +22,9 @@ export default function NetworkBackground() {
 
     const reset = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
+      const bounds = contained ? canvas.parentElement?.getBoundingClientRect() : null;
+      width = Math.round(bounds?.width ?? window.innerWidth);
+      height = Math.round(bounds?.height ?? window.innerHeight);
       canvas.width = width * ratio;
       canvas.height = height * ratio;
       canvas.style.width = `${width}px`;
@@ -114,17 +115,33 @@ export default function NetworkBackground() {
         });
       }
 
-      frame = window.requestAnimationFrame(draw);
+      if (!reducedMotion) frame = window.requestAnimationFrame(draw);
     };
 
-    reset();
-    frame = window.requestAnimationFrame(draw);
-    window.addEventListener("resize", reset);
+    let visible = !contained;
+    const repaint = () => {
+      window.cancelAnimationFrame(frame);
+      if (visible) { reset(); draw(); }
+    };
+    const visibility = contained ? new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      repaint();
+    }) : null;
+    const size = contained ? new ResizeObserver(repaint) : null;
+    if (canvas.parentElement) {
+      visibility?.observe(canvas.parentElement);
+      size?.observe(canvas.parentElement);
+    }
+    repaint();
+    window.addEventListener("resize", repaint);
     return () => {
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", reset);
+      window.removeEventListener("resize", repaint);
+      visibility?.disconnect();
+      size?.disconnect();
     };
-  }, []);
+  }, [contained]);
 
   return <canvas ref={canvasRef} className="network-background" aria-hidden="true" />;
 }
+

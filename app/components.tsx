@@ -40,7 +40,7 @@ export function Header({ active }: { active: string }) {
     </header>
   );
 }
-export function Footer() {
+export function Footer({ navigation = links }: { navigation?: string[][] } = {}) {
   return (
     <>
       <footer className="site-footer">
@@ -59,7 +59,7 @@ export function Footer() {
           <div className="footer-nav">
             <h4>Navegação</h4>
             <ul>
-              {links.map(([name, href]) => (
+              {navigation.map(([name, href]) => (
                 <li key={href}>
                   <Link href={href}>{name}</Link>
                 </li>
@@ -208,3 +208,4 @@ export function CTA({
     </section>
   );
 }
+
