@@ -92,6 +92,7 @@
 .legacy {
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
   background: linear-gradient(to bottom, #0b2034, #11283d 53%, #091c30);
 }
 .legacy :global(.site-footer) { background: transparent; border-top: 0; }
