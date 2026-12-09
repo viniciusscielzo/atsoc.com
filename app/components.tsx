@@ -1,5 +1,6 @@
 import Link from "next/link";
-import NetworkBackground from "./network-background";
+import SignalField from "./immersive/SignalField";
+import surfaces from "./immersive/surfaces.module.css";
 export const whatsapp =
   "https://wa.me/5511916060157?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20ATSOC%20e%20quero%20entender%20como%20melhorar%20meu%20suporte.";
 const links = [
@@ -138,12 +139,12 @@ export function Footer({ navigation = links }: { navigation?: string[][] } = {})
 }
 export function Shell({ active, children, pageClass = "" }: { active: string; children: React.ReactNode; pageClass?: string }) {
   return (
-    <>
-      <NetworkBackground />
+    <div className={surfaces.legacy}>
+      <SignalField surface="page" />
       <Header active={active} />
       <main className={pageClass}>{children}</main>
       <Footer />
-    </>
+    </div>
   );
 }
 export function PageHero({

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { whatsapp } from "./components";
 import ImmersiveHero from "./immersive/ImmersiveHero";
-import Chapters from "./immersive/Chapters";
+import Chapters, { Contact } from "./immersive/Chapters";
 import InstitutionalFooter from "./immersive/InstitutionalFooter";
 import { SiteHeader } from "./immersive/SiteHeader";
 import styles from "./immersive/experience.module.css";
@@ -26,9 +26,9 @@ export default function Home() {
       <SiteHeader />
       <main>
         <ImmersiveHero contact={contact.href} />
-        <Chapters contact={contact.href} allowLocalPreview={process.env.VERCEL_ENV !== "production"} />
+        <Chapters allowLocalPreview={process.env.VERCEL_ENV !== "production"} />
       </main>
-      <InstitutionalFooter />
+      <InstitutionalFooter><Contact contact={contact.href} /></InstitutionalFooter>
     </div>
   );
 }

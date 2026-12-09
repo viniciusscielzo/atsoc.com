@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cases } from "./support-cases";
+import SignalField from "./SignalField";
 import s from "./chapters.module.css";
 
 export default function Atendimentos() {
@@ -10,6 +11,7 @@ export default function Atendimentos() {
 
   return (
     <section id="atendimentos" className={s.cases} aria-labelledby="chats-title">
+      <SignalField surface="night" mirrored />
       <div className={s.wrap}>
         <div className={s.caseLayout}>
           <div className={s.caseIntro}>

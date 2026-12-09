@@ -1,4 +1,5 @@
 .site {
+  composes: palette from "./surfaces.module.css";
   --navy: #07162b;
   --paper: #eef4ff;
   --quiet: #b7c4dc;
@@ -31,7 +32,8 @@
 .screen {
   position: relative; isolation: isolate; display: flex; flex-direction: column;
   min-height: calc(100svh - var(--mast-height));
-  background: radial-gradient(ellipse at 52% 42%, #20384f 0%, #11283f 27%, #0a1c32 56%, #07162b 84%);
+  background: linear-gradient(to top, var(--night-edge), transparent 13%),
+    radial-gradient(ellipse at 52% 42%, #20384f 0%, #11283f 27%, #0a1c32 56%, var(--night-edge) 84%);
 }
 .track[data-motion="on"] .screen { position: sticky; top: var(--mast-height); }
 .stage { flex: 1; min-height: clamp(18.5rem,52svh,65rem); display: flex; align-items: center; position: relative; z-index: 1; }

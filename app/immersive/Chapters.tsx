@@ -22,6 +22,7 @@ const values = [
 function Operation() {
   return (
     <section id="operacao" className={s.operation} aria-labelledby="operation-heading">
+      <SignalField surface="paper" />
       <div className={s.wrap}>
         <div className={s.opGrid}>
           <div className={s.opCopy}>
@@ -45,6 +46,7 @@ function Operation() {
 function Solutions() {
   return (
     <section id="solucoes" className={s.solutions} aria-labelledby="solutions-title">
+      <SignalField surface="paper" mirrored />
       <div className={s.wrap}>
         <div className={s.servicesGrid}>
           <div>
@@ -69,6 +71,7 @@ function Solutions() {
 function Reports() {
   return (
     <section id="relatorios" className={s.reports} aria-labelledby="report-heading">
+      <SignalField surface="paper" />
       <div className={s.wrap}>
         <div className={s.reportGrid}>
           <div className={s.reportCopy}>
@@ -92,6 +95,7 @@ function Reports() {
 function About() {
   return (
     <section id="sobre" className={s.about} aria-labelledby="about-title">
+      <SignalField surface="paper" mirrored />
       <div className={s.wrap}>
         <div className={s.aboutGrid}>
           <figure className={s.aboutPhoto}>
@@ -116,7 +120,7 @@ function About() {
   );
 }
 
-export default function Chapters({ contact, allowLocalPreview }: { contact: string; allowLocalPreview: boolean }) {
+export default function Chapters({ allowLocalPreview }: { allowLocalPreview: boolean }) {
   return (
     <div className={s.chapters}>
       <Operation />
@@ -125,20 +129,24 @@ export default function Chapters({ contact, allowLocalPreview }: { contact: stri
       <About />
       <Feedback allowLocalPreview={allowLocalPreview} />
       <Solutions />
-      <section id="contato" className={s.contact} aria-labelledby="contact-title">
-        <SignalField subdued />
-        <div className={s.wrap}>
-          <div className={s.contactGrid}>
-            <div><p className={s.kicker}>Conversa com a ATSOC</p>
-              <h2 id="contact-title" className={s.heading}>Qual chamado você gostaria <em>que a gente assumisse?</em></h2>
-            </div>
-            <div className={s.contactCopy}>
-              <p>Conte no WhatsApp o que aconteceu, em qual horário e quantos chamados costumam chegar nesse turno. A gente conversa sobre como atenderia o seu caso e, se fizer sentido para os dois lados, prepara uma proposta.</p>
-              <a className={s.contactLink} href={contact} target="_blank" rel="noreferrer">Conversar no WhatsApp <span aria-hidden="true">↗︎</span></a>
-            </div>
+    </div>
+  );
+}
+
+export function Contact({ contact }: { contact: string }) {
+  return (
+    <section id="contato" className={s.contact} aria-labelledby="contact-title">
+      <div className={s.wrap}>
+        <div className={s.contactGrid}>
+          <div><p className={s.kicker}>Conversa com a ATSOC</p>
+            <h2 id="contact-title" className={s.heading}>Qual chamado você gostaria <em>que a gente assumisse?</em></h2>
+          </div>
+          <div className={s.contactCopy}>
+            <p>Conte no WhatsApp o que aconteceu, em qual horário e quantos chamados costumam chegar nesse turno. A gente conversa sobre como atenderia o seu caso e, se fizer sentido para os dois lados, prepara uma proposta.</p>
+            <a className={s.contactLink} href={contact} target="_blank" rel="noreferrer">Conversar no WhatsApp <span aria-hidden="true">↗︎</span></a>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

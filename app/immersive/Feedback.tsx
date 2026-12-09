@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type ChangeEvent } from "react";
+import SignalField from "./SignalField";
 import s from "./chapters.module.css";
 
 type Recording = { title: string; caption: string; src: string; transcript: string; kind: "demo" | "feedback" };
@@ -30,6 +31,7 @@ export default function Feedback({ allowLocalPreview }: { allowLocalPreview: boo
 
   return (
     <section id="feedback" className={s.feedback} aria-labelledby="feedback-title">
+      <SignalField surface="paper" />
       <div className={s.wrap}>
         <div className={s.voiceGrid}>
           <div className={s.voiceCopy}>

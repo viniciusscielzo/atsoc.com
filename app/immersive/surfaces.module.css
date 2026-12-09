@@ -1,0 +1,97 @@
+/* Both sides of a section boundary use exactly the same colour. The ramps
+   follow the section box, so opening a transcript or a chat never moves a seam. */
+.palette {
+  --night-edge: #07162b;
+  --paper-surface: #f4f5f2;
+  --mist: #e5edf0;
+  --linen: #f1eee7;
+  --ivory: #f9f9f5;
+  --porcelain: #f4f5f1;
+  --moonrise: #8598a7;
+  --dusk: #8396a4;
+  --mist-linen: #ecefeb;
+  --linen-ivory: #f5f3ed;
+  --ivory-porcelain: #f7f7f2;
+  --ramp: clamp(6.5rem, 10vw, 11rem);
+  --entry-ramp: clamp(10.5rem, 17vw, 19rem);
+}
+.surface {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--base);
+  background-image:
+    linear-gradient(to bottom, var(--entry), color-mix(in oklab, var(--entry) 47%, var(--base)) 36%,
+      color-mix(in oklab, var(--entry) 13%, var(--base)) 69%, var(--base)),
+    linear-gradient(to top, var(--exit), color-mix(in oklab, var(--exit) 47%, var(--base)) 36%,
+      color-mix(in oklab, var(--exit) 13%, var(--base)) 69%, var(--base));
+  background-position: top, bottom;
+  background-size: 100% var(--ramp-in, var(--ramp)), 100% var(--ramp-out, var(--ramp));
+  background-repeat: no-repeat;
+}
+.opening {
+  composes: surface;
+  --entry: var(--night-edge);
+  --base: var(--paper-surface);
+  --exit: var(--moonrise);
+  --ramp-in: var(--entry-ramp);
+}
+.conversation {
+  composes: surface;
+  --entry: var(--moonrise);
+  --base: #112b3e;
+  --exit: var(--moonrise);
+}
+.report {
+  composes: surface;
+  --entry: var(--moonrise);
+  --base: var(--mist);
+  --exit: var(--mist-linen);
+  --ramp-out: 40%;
+}
+.story {
+  composes: surface;
+  --entry: var(--mist-linen);
+  --base: var(--linen);
+  --exit: var(--linen-ivory);
+  --ramp-in: 34%;
+  --ramp-out: 39%;
+}
+.voice {
+  composes: surface;
+  --entry: var(--linen-ivory);
+  --base: var(--ivory);
+  --exit: var(--ivory-porcelain);
+  --ramp-in: 38%;
+  --ramp-out: 38%;
+}
+.offer {
+  composes: surface;
+  --entry: var(--ivory-porcelain);
+  --base: var(--porcelain);
+  --exit: var(--dusk);
+  --ramp-in: 36%;
+}
+.productBody {
+  composes: surface;
+  --entry: var(--night-edge);
+  --base: var(--paper-surface);
+  --exit: var(--dusk);
+  --ramp-in: var(--entry-ramp);
+}
+.ending {
+  --closing-blue: #18354a;
+  position: relative;
+  isolation: isolate;
+  color: #f0f5f9;
+  background: linear-gradient(to bottom, var(--dusk),
+    color-mix(in oklab, var(--dusk) 47%, var(--closing-blue)) calc(var(--ramp) * .36),
+    color-mix(in oklab, var(--dusk) 13%, var(--closing-blue)) calc(var(--ramp) * .69),
+    var(--closing-blue) var(--ramp), #132c40 58%, var(--night-edge));
+}
+.ending > section { position: relative; z-index: 1; scroll-margin-block-start: calc(var(--mast-height) + .5rem); }
+.legacy {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(to bottom, #0b2034, #11283d 53%, #091c30);
+}
+.legacy :global(.site-footer) { background: transparent; border-top: 0; }

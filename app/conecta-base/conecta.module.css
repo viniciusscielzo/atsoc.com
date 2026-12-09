@@ -1,13 +1,13 @@
-.page { background: #f2f3f2; color: #112c3e; }
+.page { color: #112c3e; }
 .page section { scroll-margin-block-start: calc(var(--mast-height) + .4rem); }
 .frame { position: relative; z-index: 1; width: min(100%, 92rem); margin-inline: auto; padding: clamp(4rem,7.6vw,8rem) var(--gutter); display: grid; grid-template-columns: 1.09fr .91fr; align-items: center; gap: clamp(3rem,7.5vw,8.4rem); }
-.hero { background: radial-gradient(ellipse at 68% 46%,#213e56 0%,#10293e 38%,#091d33 70%); position: relative; isolation: isolate; color: #f3f6fc; }
+.hero { background: linear-gradient(to top,var(--night-edge),transparent 17%),radial-gradient(ellipse at 68% 46%,#213e56 0%,#10293e 38%,#091d33 70%); position: relative; isolation: isolate; color: #f3f6fc; }
 .overline,.noteTitle,.caption { font-size: .76rem; line-height: 1.5; letter-spacing: .11em; font-weight: 600; }
 .overline { color: #486571; text-transform: uppercase; }
 .hero .overline { color: #bfd1df; }
-.page h1,.page h2,.page em,.question { font-weight: 440; letter-spacing: -.066em; }
+.page h1,.page h2,.page em,.inquiry h2,.inquiry em,.question { font-weight: 440; letter-spacing: -.066em; }
 .page h1 { font-size: clamp(3.2rem,6.1vw,6.45rem); line-height: 1.03; margin: 1.25rem 0; }
-.page h2 { max-width: 14ch; font-size: clamp(2.6rem,4.6vw,5rem); line-height: 1.05; margin-top: 1rem; }
+.page h2,.inquiry h2 { max-width: 14ch; font-size: clamp(2.6rem,4.6vw,5rem); line-height: 1.05; margin-top: 1rem; }
 .page em { color: #56747b; font-style: normal; }
 .hero em { color: #bad0e2; }
 .hero .dek,.next p { max-width: 43ch; font-size: clamp(1.06rem,1.35vw,1.35rem); line-height: 1.57; }
@@ -17,20 +17,23 @@
 .noteTitle { color: #37555e; border-bottom: 1px solid #a0b2bd; padding-bottom: .85rem; text-transform: uppercase; }
 .note .question { font-family: Georgia, serif; font-size: clamp(1.9rem,3.05vw,3.5rem); line-height: 1.17; letter-spacing: -.044em; padding-block: clamp(1.6rem,3vw,3.1rem); }
 .caption { letter-spacing: .015em; font-weight: 480; color: #435d65; }
-.when .frame { align-items: start; }
+.when { composes: productBody from "../immersive/surfaces.module.css"; }
+.when .frame { align-items: start; padding-top: var(--entry-ramp); }
 .occasions { margin: 0; }
 .occasions > div { padding-block: 1.15rem; border-top: 1px solid #b0bec6; }
 .occasions > div:last-child { border-bottom: 1px solid #b0bec6; }
 .occasions dt { font-weight: 610; font-size: clamp(1.17rem,1.68vw,1.6rem); letter-spacing: -.035em; }
 .occasions dd { color: #445b60; line-height: 1.58; margin: .42rem 0 0; max-width: 53ch; }
-.inquiry { background: #dce7ed; }
+.inquiry { color: #f3f6fc; }
+.inquiry em { color: #bad0e2; font-style: normal; }
+.inquiry .next p { color: #d7e5ef; }
 .inquiry h2 { margin: 0; }
 .next { display: flex; flex-direction: column; align-items: flex-start; }
-.next .button { margin-top: 1.2rem; display: inline-flex; align-items: center; gap: 1rem; background: #14374c; color: white; min-height: 46px; padding: .66rem 1.2rem; border-radius: 2rem; font-weight: 550; }
-.next .button:hover { background: #24485e; }
+.next .button { margin-top: 1.2rem; display: inline-flex; align-items: center; gap: 1rem; background: #f2f6fa; color: #14374c; min-height: 46px; padding: .66rem 1.2rem; border-radius: 2rem; font-weight: 550; }
+.next .button:hover { background: #dce9f1; }
 .back { margin-top: .33rem; font-size: .95rem; }
 @media (max-width: 760px) {
   .frame { grid-template-columns: 1fr; gap: 2.25rem; padding-block: 3.4rem; }
   .note { transform: none; }
-  .page h2 { max-width: 17ch; }
+  .page h2,.inquiry h2 { max-width: 17ch; }
 }

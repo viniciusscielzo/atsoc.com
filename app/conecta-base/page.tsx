@@ -44,6 +44,7 @@ export default function ConectaBase() {
           </div>
         </section>
         <section id="quando" className={s.when} aria-labelledby="motivos-title">
+          <SignalField surface="paper" />
           <div className={s.frame}>
             <div><p className={s.overline}>Quando faz sentido</p>
               <h2 id="motivos-title">Quem precisa <em>de um retorno?</em></h2>
@@ -53,6 +54,8 @@ export default function ConectaBase() {
             ))}</dl>
           </div>
         </section>
+      </main>
+      <InstitutionalFooter product>
         <section id="conversa-conecta" className={s.inquiry} aria-labelledby="conecta-contact-title">
           <div className={s.frame}>
             <h2 id="conecta-contact-title">Com quem você gostaria <em>de conversar primeiro?</em></h2>
@@ -63,8 +66,7 @@ export default function ConectaBase() {
             </div>
           </div>
         </section>
-      </main>
-      <InstitutionalFooter product />
+      </InstitutionalFooter>
     </div>
   );
 }
