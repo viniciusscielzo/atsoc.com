@@ -22,7 +22,7 @@ export default function Atendimentos() {
                 <label key={entry.title} className={s.casePick}>
                   <input type="radio" name="atendimento" value={entry.title} checked={selected === index} onChange={() => setSelected(index)} aria-controls="conversa" />
                   <span>{entry.title}<small>{entry.subtitle}</small></span>
-                  <span className={s.arrow} aria-hidden="true">↗︎</span>
+                  <span className={s.arrow} aria-hidden="true" />
                 </label>
               ))}
             </fieldset>

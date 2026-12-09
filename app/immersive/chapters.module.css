@@ -54,7 +54,7 @@
 .casePick:hover { background: #172e40; }
 .casePick > span:first-of-type { font-weight: 550; font-size: 1.03rem; }
 .casePick small { display: block; color: #b3c3cf; font-size: .84rem; font-weight: 420; margin-top: .12rem; }
-.arrow { font-size: 1.27rem; padding-right: .5rem; }
+.arrow { width: .55rem; height: .55rem; flex: 0 0 .55rem; border-top: 1.5px solid; border-right: 1.5px solid; margin-inline: .65rem; transform: rotate(45deg); }
 .chat { color: #152b3a; background: #f4f5f2; border: 1px solid #e1e7e9; border-radius: 1.1rem; overflow: hidden; min-width: 0; box-shadow: 0 18px 60px #04111c50; }
 .chatHead { display: flex; align-items: center; gap: .84rem; padding: 1.1rem clamp(1.15rem,2.4vw,2.2rem); background: #e6edf0; border-bottom: 1px solid #cbd5d9; }
 .chatMark { letter-spacing: .03em; width: 2.55rem; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; line-height: 1; background: #17394e; color: white; }
@@ -142,8 +142,9 @@ details[open] .plus::after { transform: rotate(0); }
   .footerFrame :global(.footer-contact-area) { grid-template-columns: 1fr; gap: .6rem; }
 }
 @media (max-width: 800px) {
-  .opGrid,.caseLayout,.servicesGrid,.reportGrid,.voiceGrid,.aboutGrid,.contact > .wrap { position: relative; z-index: 1; }
-.contactGrid { grid-template-columns: 1fr; gap: 2rem; }
+  .opGrid,.caseLayout,.servicesGrid,.reportGrid,.voiceGrid,.aboutGrid,.contactGrid {
+    grid-template-columns: minmax(0, 1fr); gap: 2rem;
+  }
   .opPhoto img { height: clamp(17rem,58vw,32rem); }
   .caseChoices { width: 100%; max-width: 100%; }
   .caseIntro .lead,.servicesGrid .lead,.reportCopy .lead,.voiceCopy .lead { max-width: 47ch; }
