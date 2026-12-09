@@ -112,6 +112,29 @@
   .headerContact { display: none; }
   .mobileMenu { margin-left: auto; }
 }
+@media (max-width: 700px) and (max-height: 650px) {
+  .mount { height: min(55vw,28svh); }
+  .object { width: min(55vw,28svh); }
+  .stage { padding-block: .6rem; }
+  .intro > .eyebrow { margin-bottom: .45rem; font-size: .7rem; }
+  .title,.through { font-size: clamp(1.56rem,7.55vw,2.55rem); }
+  .deck > p { font-size: .94rem; line-height: 1.4; }
+  .actions { margin-top: .45rem; gap: .1rem .85rem; }
+  .actions a { font-size: .85rem; }
+  .scrollHint { display: none; }
+}
+@media (min-width: 701px) and (max-height: 580px) {
+  .site { --mast-height: 3.25rem; }
+  .stage { min-height: 0; }
+  .intro > .eyebrow { bottom: calc(100% + .6rem); font-size: .7rem; }
+  .title { font-size: clamp(1.5rem,3.1vw,2.7rem); }
+  .title strong { font-size: clamp(3rem,7.5vw,7rem); }
+  .deck,.actions { align-items: center; gap: .85rem; }
+  .deck > p { font-size: .92rem; line-height: 1.4; }
+  .actions { flex-direction: row; }
+  .actions a { font-size: .85rem; min-height: 42px; }
+  .scrollHint { margin: 0 0 .2rem; min-height: 28px; }
+}
 @media (prefers-reduced-motion: reduce) {
   :global(html):has(.site) { scroll-behavior: auto; }
   .site *,.site *::before,.site *::after { transition: none !important; }
