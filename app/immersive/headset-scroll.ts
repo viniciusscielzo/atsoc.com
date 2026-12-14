@@ -150,11 +150,14 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     const dy = shiftY * move * (1 - fall) + (landingY - cy) * fall + release;
     const bottom = h - cy - dy;
     const fade = ease(.04, 1, (position - travel) / tail);
-    const lift = ease(.82 * travel, travel + .25 * tail, position);
     // On phones the copy settles beneath the headline, freeing the lower
     // part of the screen for the last turn and the fade into the next section.
-    if (compact) parts.deck.style.transform = `translateY(${-deckLift * lift}px)`;
-    const behindCopy = compact ? .74 * Math.sin(Math.PI * lift) : crowded ? .56 * ease(.15, .54, fall) : 0;
+    if (compact) {
+      const lift = ease(.755, 1, p);
+      parts.deck.style.transform = `translateY(${-deckLift * lift}px)`;
+      parts.deck.style.setProperty("--crossing", String(Math.sin(Math.PI * lift)));
+    }
+    const behindCopy = !compact && crowded ? .56 * ease(.15, .54, fall) : 0;
     screen.toggleAttribute("data-leaving", p > .86);
     parts.product.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${scale})`;
     parts.product.style.opacity = String((1 - fade) * (1 - behindCopy));
@@ -243,7 +246,7 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     const endY = compact ? Math.min(34, box.height * .06) + th / 2 : box.height * .51;
     layout = {
       w: box.width, h, pad, cx, cy, size, shiftX: size * (compact ? .12 : .40), shiftY: size * (compact ? .09 : .12),
-      tw: parts.phrase.offsetWidth, th, endY, deckLift: Math.max(0, box.height - endY - th / 2 - 18),
+      tw: parts.phrase.offsetWidth, th, endY, deckLift: Math.max(0, box.height - endY - th / 2 - box.height * .06),
       landingX, landingY: h + depth * .9 - tail, depth, crowded,
     };
     dirty = true;

@@ -109,6 +109,11 @@
   .through { font-size: clamp(1.9rem,8vw,3.35rem); line-height: 1.06; }
   .deck { display: block; padding-top: .3rem; }
   .track[data-motion="on"] .deck { will-change: transform; }
+  .deck::before {
+    content: ""; position: absolute; inset: -3.5rem 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(transparent, #0b1e33d9 22%, #0b1e33d9 78%, transparent);
+    opacity: var(--crossing, 0);
+  }
   .deck > p { font-size: 1rem; max-width: 45ch; }
   .actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .15rem 1.05rem; margin-top: .8rem; }
   .actions a { font-size: .9rem; }
