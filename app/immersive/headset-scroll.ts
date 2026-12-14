@@ -57,9 +57,9 @@ function createPlayer(canvas: HTMLCanvasElement, compact: boolean, wake: () => v
     }
   }
 
-  function warm(angle: number, ahead: number) {
+  function warm(angle: number, previous: number) {
     const next = Math.floor(angle / 4);
-    const sign = ahead >= angle ? 1 : -1;
+    const sign = angle >= previous ? 1 : -1;
     if (next === group && sign === direction) return;
     group = next; direction = sign;
     wanted = [next, next + sign, next - sign, next + 2 * sign];
@@ -69,7 +69,6 @@ function createPlayer(canvas: HTMLCanvasElement, compact: boolean, wake: () => v
 
   function paint(angle: number) {
     if (!ctx) return false;
-    if (angle < .001) { delete canvas.dataset.angle; return true; }
     const a = Math.floor(angle), b = Math.min(a + 1, frames - 1);
     const highA = detailed.get(Math.floor(a / 4)), highB = detailed.get(Math.floor(b / 4));
     const useHigh = Boolean(highA && highB);
@@ -110,22 +109,28 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
   const product = screen.querySelector<HTMLElement>("[data-product]");
   const phrase = screen.querySelector<HTMLElement>("[data-through]");
   const intro = screen.querySelector<HTMLElement>("[data-intro]");
+  const deck = screen.querySelector<HTMLElement>("[data-deck]");
   const header = document.querySelector<HTMLElement>("[data-site-header]");
-  if (!stage || !mount || !product || !phrase || !intro || !header) return;
-  const parts = { stage, mount, product, phrase, intro, header };
+  if (!stage || !mount || !product || !phrase || !intro || !deck || !header) return;
+  const parts = { stage, mount, product, phrase, intro, deck, header };
   const phone = matchMedia("(max-width: 700px)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const device = navigator as Device;
   let compact = phone.matches, disposed = false;
   let player: ReturnType<typeof createPlayer> = null;
-  let raf = 0, last = 0, position = 0, angle = 0;
-  let inset = 0, travel = 1;
-  let layout = { w: 0, h: 0, pad: 0, cx: 0, cy: 0, size: 0, shiftX: 0, shiftY: 0, tw: 0, th: 0, endY: 0 };
+  let raf = 0, last = 0, position = 0, angle = 0, phase = 0;
+  let inset = 0, travel = 1, tail = 1;
+  let layout = {
+    w: 0, h: 0, pad: 0, cx: 0, cy: 0, size: 0, shiftX: 0, shiftY: 0,
+    tw: 0, th: 0, endY: 0, landingX: 0, landingY: 0, depth: 0, crowded: false,
+  };
+  let dirty = true;
 
   function reset() {
     cancelAnimationFrame(raf); raf = 0;
-    player?.dispose(); player = null; angle = 0;
+    player?.dispose(); player = null; angle = 0; phase = 0;
     delete track.dataset.motion;
+    delete parts.product.dataset.fading;
     [parts.product, parts.phrase, parts.intro].forEach(el => el.removeAttribute("style"));
   }
   function schedule() {
@@ -134,14 +139,27 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
       raf = requestAnimationFrame(tick);
     }
   }
-  function compose(p: number) {
-    const { w,h,pad,cx,cy,size,tw,th,shiftX,shiftY,endY } = layout;
-    const move = ease(.045,.96,p), exit = ease(.73,.995,p);
-    const scale = 1 - .14 * move - .12 * exit;
-    const dx = Math.max(0, Math.min(shiftX * move, w - cx - size * scale / 2 - 6));
-    const dy = Math.max(0, Math.min(shiftY * move, h - cy - size * scale / 2 - 6));
+  function compose(p: number, fall: number, release: number) {
+    const { w, h, pad, cx, cy, size, tw, th, shiftX, shiftY, endY, landingX, landingY, depth, crowded } = layout;
+    const move = ease(.045, .96, p);
+    const scale = 1 - .15 * move - .43 * fall;
+    const drift = ease(.69 * travel, travel + .35 * tail, position);
+    const dx = Math.min(shiftX * move * (1 - drift) + landingX * drift, w - cx - size * scale / 2 - 4);
+    // Compensate for the sticky panel moving up as the gradient enters the viewport.
+    const dy = shiftY * move * (1 - fall) + (landingY - cy) * fall + release;
+    const bottom = h - cy - dy;
+    const fade = ease(.04, 1, (position - travel) / tail);
+    const behindCopy = crowded ? .68 * ease(.15, .54, fall) : 0;
     parts.product.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${scale})`;
-    parts.product.style.opacity = String(1 - exit);
+    parts.product.style.opacity = String((1 - fade) * (1 - behindCopy));
+    // The mask stays in page coordinates while the headphones move through it.
+    if (bottom < size * scale / 2 + depth * .35) {
+      parts.product.dataset.fading = "";
+      parts.product.style.setProperty("--fade-start", (size / 2 + (bottom - depth * .35) / scale) + "px");
+      parts.product.style.setProperty("--fade-end", (size / 2 + (bottom + depth) / scale) + "px");
+    } else {
+      delete parts.product.dataset.fading;
+    }
     const opening = ease(.065,.245,p);
     parts.intro.style.opacity = String(1 - opening);
     parts.intro.style.transform = `translateY(${-opening*(compact ? 9 : 18)}px)`;
@@ -157,21 +175,31 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
 
   function tick(now: number) {
     raf = 0;
-    if (!player || disposed) return;
+    if (!player || disposed || document.hidden) return;
     const dt = Math.min(.064, Math.max(.001,(now - last)/1000));
     last = now;
-    const top = track.getBoundingClientRect().top;
-    const target = clamp((inset - top) / travel);
-    const outside = top + track.offsetHeight <= inset || top > innerHeight;
-    position = outside ? target : target + (position - target) * Math.exp(-dt / .082);
-    if (Math.abs(position - target) < .00025) position = target;
-    compose(position);
-    const goal = ease(0,.98,position) * (frames-1);
-    const next = outside ? goal : angle + clamp(goal-angle,-100*dt,100*dt);
-    player.warm(next,goal);
-    const painted = player.paint(next);
-    if (painted) angle = next;
-    if (!outside && (position !== target || (painted && Math.abs(angle - goal) > .001))) raf = requestAnimationFrame(tick);
+    const offset = inset - track.getBoundingClientRect().top;
+    const target = clamp(offset, 0, travel + tail);
+    if (offset >= travel + tail + layout.depth) position = target;
+    const moving = dirty || position !== target;
+    position += (target - position) * (1 - Math.exp(-dt / .078));
+    if (Math.abs(position - target) < .15) position = target;
+    const fall = ease(travel * .79, travel + tail, position);
+    if (moving || position === travel + tail) {
+      compose(clamp(position / travel), fall, Math.max(0, target - travel));
+      dirty = false;
+    }
+    if (position >= travel + tail || offset < -innerHeight) return;
+
+    // The rendered views form an arc. A cosine turns at each end without
+    // jumping between the two profiles or restarting when the scroll stops.
+    phase = (phase + dt * Math.PI / 7) % (Math.PI * 2);
+    const turn = phase + Math.PI * (.88 * position / travel + .7 * fall);
+    const goal = (frames - 1) * (1 - Math.cos(turn)) / 2;
+    const next = angle + clamp(goal - angle, -105 * dt, 105 * dt);
+    player.warm(next, angle);
+    if (player.paint(next)) angle = next;
+    raf = requestAnimationFrame(tick);
   }
   function configure() {
     if (disposed) return;
@@ -189,19 +217,30 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     track.dataset.motion = "on";
     travel = Math.max(1,track.offsetHeight - screen.offsetHeight);
     const box = parts.stage.getBoundingClientRect(), cradle = parts.mount.getBoundingClientRect();
+    const copy = parts.deck.firstElementChild!.getBoundingClientRect();
+    const actions = parts.deck.lastElementChild!.getBoundingClientRect();
     const size = Math.max(1,Math.min(cradle.width*(compact ? 1 : .50),cradle.height-(compact ? 4 : 12),928));
     parts.product.style.width = size + "px";
     const cx = cradle.left-box.left+cradle.width/2, cy = cradle.top-box.top+cradle.height/2;
     const pad = parseFloat(getComputedStyle(parts.stage).paddingLeft);
     const th = parts.phrase.offsetHeight;
-    layout = {w:box.width,h:box.height,pad,cx,cy,size,shiftX:size*(compact ? .12 : .40),shiftY:size*(compact ? .09 : .12),
-      tw:parts.phrase.offsetWidth,th,endY:compact ? parts.intro.offsetTop + th/2 : box.height*.51};
-    if (starting) position = clamp((inset-track.getBoundingClientRect().top)/travel);
+    const h = screen.getBoundingClientRect().height;
+    const depth = clamp(h * .28, 110, 240);
+    tail = Math.min(h * .43, h - cy + depth * .22);
+    const crowded = compact || actions.left - copy.right < size * .4;
+    const landingX = crowded ? size * .1 : (copy.right + actions.left) / 2 - box.left - cx;
+    layout = {
+      w: box.width, h, pad, cx, cy, size, shiftX: size * (compact ? .12 : .40), shiftY: size * (compact ? .09 : .12),
+      tw: parts.phrase.offsetWidth, th, endY: compact ? parts.intro.offsetTop + th / 2 : box.height * .51,
+      landingX, landingY: h + depth * .9 - tail, depth, crowded,
+    };
+    dirty = true;
+    if (starting) position = clamp(inset - track.getBoundingClientRect().top, 0, travel + tail);
     schedule();
   }
 
   const observer = new ResizeObserver(configure);
-  [parts.header,screen,parts.stage,parts.phrase].forEach(el=>observer.observe(el));
+  [parts.header,screen,parts.stage,parts.phrase,parts.deck].forEach(el=>observer.observe(el));
   window.addEventListener("scroll",schedule,{passive:true});
   window.addEventListener("resize",configure);
   window.addEventListener("pageshow",configure);

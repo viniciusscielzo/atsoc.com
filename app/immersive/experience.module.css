@@ -27,12 +27,12 @@
 .desktopNav .productLink { border-left: 1px solid #476077; padding-left: clamp(.8rem,1.55vw,1.8rem); color: #bcd3e1; }
 .headerContact { border: 1px solid #788b9b; border-radius: 2rem; padding: .59rem 1.1rem; white-space: nowrap; }
 .mobileMenu { display: none; }
-.track { position: relative; background: var(--navy); }
+.track { position: relative; z-index: 1; background: var(--navy); }
 .track[data-motion="on"] { min-height: calc(229svh - var(--mast-height)); }
 .screen {
   position: relative; isolation: isolate; display: flex; flex-direction: column;
   min-height: calc(100svh - var(--mast-height));
-  background: linear-gradient(to top, var(--night-edge), transparent 13%),
+  background: linear-gradient(to top, var(--night-edge), transparent 24%),
     radial-gradient(ellipse at 52% 42%, #20384f 0%, #11283f 27%, #0a1c32 56%, var(--night-edge) 84%);
 }
 .track[data-motion="on"] .screen { position: sticky; top: var(--mast-height); }
@@ -47,6 +47,9 @@
 .rightPhrase strong { color: #e1eaf5; font-weight: 350; }
 .mount { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .object { position: relative; width: min(48vw,64svh,58rem); aspect-ratio: 1; transform-origin: center; }
+.object[data-fading] {
+  mask-image: linear-gradient(to bottom, black var(--fade-start), transparent var(--fade-end));
+}
 .poster,.frames { display: block; width: 100%; height: 100%; }
 .frames { position: absolute; inset: 0; visibility: hidden; }
 .object:has(.frames[data-angle]) .poster { visibility: hidden; }

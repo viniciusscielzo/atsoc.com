@@ -41,7 +41,7 @@ export default function ImmersiveHero({ contact }: { contact: string }) {
             </div>
           </div>
         </div>
-        <div className={styles.deck}>
+        <div data-deck className={styles.deck}>
           <p>Depois do expediente, um técnico de telecom atende seu assinante em nome do provedor e acompanha o chamado até o fim.</p>
           <div className={styles.actions}>
             <a className={styles.primary} href="#operacao">Conheça o plantão</a>

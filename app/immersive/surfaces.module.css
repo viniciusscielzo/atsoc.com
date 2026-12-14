@@ -1,50 +1,51 @@
-/* Both sides of a section boundary use exactly the same colour. The ramps
-   follow the section box, so opening a transcript or a chat never moves a seam. */
+/* The colour changes span both sections. A single continuous background
+   crosses each join, even as a chat or a disclosure changes height. */
 .palette {
   --night-edge: #07162b;
+  --night-chat: #112b3e;
+  --closing-blue: #18354a;
   --paper-surface: #f4f5f2;
   --mist: #e5edf0;
   --linen: #f1eee7;
   --ivory: #f9f9f5;
   --porcelain: #f4f5f1;
-  --moonrise: #8598a7;
-  --dusk: #8396a4;
   --mist-linen: #ecefeb;
   --linen-ivory: #f5f3ed;
   --ivory-porcelain: #f7f7f2;
-  --ramp: clamp(6.5rem, 10vw, 11rem);
-  --entry-ramp: clamp(10.5rem, 17vw, 19rem);
+  --ramp: clamp(9rem, 14vw, 16rem);
+  --blend-gap: clamp(6.4rem, 9.75vw, 11rem);
+  --entry-ramp: clamp(15rem, max(26vw, 33svh), 32rem);
+  --entry-space: calc(var(--entry-ramp) * .78);
 }
 .surface {
   position: relative;
-  isolation: isolate;
   background-color: var(--base);
-  background-image:
-    linear-gradient(to bottom, var(--entry), color-mix(in oklab, var(--entry) 47%, var(--base)) 36%,
-      color-mix(in oklab, var(--entry) 13%, var(--base)) 69%, var(--base)),
-    linear-gradient(to top, var(--exit), color-mix(in oklab, var(--exit) 47%, var(--base)) 36%,
-      color-mix(in oklab, var(--exit) 13%, var(--base)) 69%, var(--base));
-  background-position: top, bottom;
-  background-size: 100% var(--ramp-in, var(--ramp)), 100% var(--ramp-out, var(--ramp));
-  background-repeat: no-repeat;
+  background-image: linear-gradient(to bottom,
+    var(--entry, var(--base)), var(--base) var(--ramp-in, 0%),
+    var(--base) calc(100% - var(--ramp-out, 0%)), var(--exit, var(--base)));
 }
 .opening {
   composes: surface;
-  --entry: var(--night-edge);
   --base: var(--paper-surface);
-  --exit: var(--moonrise);
-  --ramp-in: var(--entry-ramp);
+  --blue: var(--night-edge);
+  --light: var(--base);
+}
+.productBody {
+  composes: opening;
+  --base: var(--porcelain);
 }
 .conversation {
   composes: surface;
-  --entry: var(--moonrise);
-  --base: #112b3e;
-  --exit: var(--moonrise);
+  --base: var(--night-chat);
+  --blue: var(--base);
+  --light: var(--paper-surface);
+  --direction: to top;
 }
 .report {
   composes: surface;
-  --entry: var(--moonrise);
   --base: var(--mist);
+  --blue: var(--night-chat);
+  --light: var(--base);
   --exit: var(--mist-linen);
   --ramp-out: 40%;
 }
@@ -68,27 +69,44 @@
   composes: surface;
   --entry: var(--ivory-porcelain);
   --base: var(--porcelain);
-  --exit: var(--dusk);
   --ramp-in: 36%;
 }
-.productBody {
-  composes: surface;
-  --entry: var(--night-edge);
-  --base: var(--paper-surface);
-  --exit: var(--dusk);
-  --ramp-in: var(--entry-ramp);
-}
 .ending {
-  --closing-blue: #18354a;
   position: relative;
-  isolation: isolate;
   color: #f0f5f9;
-  background: linear-gradient(to bottom, var(--dusk),
-    color-mix(in oklab, var(--dusk) 47%, var(--closing-blue)) calc(var(--ramp) * .36),
-    color-mix(in oklab, var(--dusk) 13%, var(--closing-blue)) calc(var(--ramp) * .69),
-    var(--closing-blue) var(--ramp), #132c40 58%, var(--night-edge));
+  --blue: var(--closing-blue);
+  --light: var(--porcelain);
+  --direction: to top;
+  background: linear-gradient(to bottom, var(--blue) var(--ramp), #132c40 58%, var(--night-edge));
 }
 .ending > section { position: relative; z-index: 1; scroll-margin-block-start: calc(var(--mast-height) + .5rem); }
+.opening::before, .conversation::before, .report::before, .ending::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: calc(-1 * var(--ramp)) 0 auto;
+  height: calc(2 * var(--ramp));
+  /* Ease into and out of the blue without a grey stripe at the midpoint. */
+  --haze: #809db5;
+  background:
+    radial-gradient(ellipse 63% 43% at 72% 53%, #c2e0f526, transparent),
+    linear-gradient(var(--direction, to bottom),
+      var(--blue),
+      color-mix(in oklab, var(--blue) 97%, var(--haze)) 8%,
+      color-mix(in oklab, var(--blue) 87%, var(--haze)) 16%,
+      color-mix(in oklab, var(--blue) 70%, var(--haze)) 25%,
+      color-mix(in oklab, var(--blue) 45%, var(--haze)) 35%,
+      var(--haze) 50%,
+      color-mix(in oklab, var(--light) 45%, var(--haze)) 65%,
+      color-mix(in oklab, var(--light) 70%, var(--haze)) 75%,
+      color-mix(in oklab, var(--light) 87%, var(--haze)) 84%,
+      color-mix(in oklab, var(--light) 97%, var(--haze)) 92%,
+      var(--light));
+}
+.opening::before {
+  top: 0;
+  height: var(--entry-ramp);
+}
 .legacy {
   position: relative;
   isolation: isolate;

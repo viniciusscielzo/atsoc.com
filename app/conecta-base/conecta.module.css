@@ -18,7 +18,8 @@
 .note .question { font-family: Georgia, serif; font-size: clamp(1.9rem,3.05vw,3.5rem); line-height: 1.17; letter-spacing: -.044em; padding-block: clamp(1.6rem,3vw,3.1rem); }
 .caption { letter-spacing: .015em; font-weight: 480; color: #435d65; }
 .when { composes: productBody from "../immersive/surfaces.module.css"; }
-.when .frame { align-items: start; padding-top: var(--entry-ramp); }
+.when .frame { align-items: start; padding-block: var(--entry-space) var(--blend-gap); }
+.inquiry .frame { padding-top: var(--blend-gap); }
 .occasions { margin: 0; }
 .occasions > div { padding-block: 1.15rem; border-top: 1px solid #b0bec6; }
 .occasions > div:last-child { border-bottom: 1px solid #b0bec6; }
