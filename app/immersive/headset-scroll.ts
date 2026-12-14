@@ -119,10 +119,10 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
   let compact = phone.matches, disposed = false;
   let player: ReturnType<typeof createPlayer> = null;
   let raf = 0, last = 0, position = 0, angle = 0, phase = 0;
-  let inset = 0, travel = 1, tail = 1;
+  let origin = 0, travel = 1, tail = 1;
   let layout = {
     w: 0, h: 0, pad: 0, cx: 0, cy: 0, size: 0, shiftX: 0, shiftY: 0,
-    tw: 0, th: 0, endY: 0, landingX: 0, landingY: 0, depth: 0, crowded: false,
+    tw: 0, th: 0, endY: 0, landingX: 0, landingY: 0, depth: 0, deckLift: 0, crowded: false,
   };
   let dirty = true;
 
@@ -131,7 +131,8 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     player?.dispose(); player = null; angle = 0; phase = 0;
     delete track.dataset.motion;
     delete parts.product.dataset.fading;
-    [parts.product, parts.phrase, parts.intro].forEach(el => el.removeAttribute("style"));
+    delete screen.dataset.leaving;
+    [parts.product, parts.phrase, parts.intro, parts.deck].forEach(el => el.removeAttribute("style"));
   }
   function schedule() {
     if (!disposed && player && !raf && !document.hidden) {
@@ -140,7 +141,7 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     }
   }
   function compose(p: number, fall: number, release: number) {
-    const { w, h, pad, cx, cy, size, tw, th, shiftX, shiftY, endY, landingX, landingY, depth, crowded } = layout;
+    const { w, h, pad, cx, cy, size, tw, th, shiftX, shiftY, endY, landingX, landingY, depth, deckLift, crowded } = layout;
     const move = ease(.045, .96, p);
     const scale = 1 - .15 * move - .43 * fall;
     const drift = ease(.69 * travel, travel + .35 * tail, position);
@@ -149,7 +150,12 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     const dy = shiftY * move * (1 - fall) + (landingY - cy) * fall + release;
     const bottom = h - cy - dy;
     const fade = ease(.04, 1, (position - travel) / tail);
-    const behindCopy = crowded ? .68 * ease(.15, .54, fall) : 0;
+    const lift = ease(.82 * travel, travel + .25 * tail, position);
+    // On phones the copy settles beneath the headline, freeing the lower
+    // part of the screen for the last turn and the fade into the next section.
+    if (compact) parts.deck.style.transform = `translateY(${-deckLift * lift}px)`;
+    const behindCopy = compact ? .74 * Math.sin(Math.PI * lift) : crowded ? .56 * ease(.15, .54, fall) : 0;
+    screen.toggleAttribute("data-leaving", p > .86);
     parts.product.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${scale})`;
     parts.product.style.opacity = String((1 - fade) * (1 - behindCopy));
     // The mask stays in page coordinates while the headphones move through it.
@@ -176,16 +182,20 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
   function tick(now: number) {
     raf = 0;
     if (!player || disposed || document.hidden) return;
-    const dt = Math.min(.064, Math.max(.001,(now - last)/1000));
-    last = now;
-    const offset = inset - track.getBoundingClientRect().top;
+    const offset = window.scrollY - origin;
     const target = clamp(offset, 0, travel + tail);
-    if (offset >= travel + tail + layout.depth) position = target;
-    const moving = dirty || position !== target;
+    const moving = position !== target;
+    if (!dirty && !moving && position === travel + tail) return;
+    if (!dirty && !moving && now - last < 1000 / 36) {
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    const dt = clamp((now - last) / 1000, .001, .25);
+    last = now;
     position += (target - position) * (1 - Math.exp(-dt / .078));
-    if (Math.abs(position - target) < .15) position = target;
+    if (Math.abs(position - target) < .15 || offset >= travel + tail + layout.depth) position = target;
     const fall = ease(travel * .79, travel + tail, position);
-    if (moving || position === travel + tail) {
+    if (moving || dirty) {
       compose(clamp(position / travel), fall, Math.max(0, target - travel));
       dirty = false;
     }
@@ -203,7 +213,8 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
   }
   function configure() {
     if (disposed) return;
-    inset = parts.header.offsetHeight;
+    const inset = parts.header.offsetHeight;
+    origin = track.getBoundingClientRect().top + window.scrollY - inset;
     const slow = device.connection?.saveData || /(^|-)2g$/.test(device.connection?.effectiveType || "");
     if (reduced.matches || slow || (device.deviceMemory ?? 4) <= 2 || screen.offsetHeight > innerHeight - inset + 5) {
       if (player) reset();
@@ -229,13 +240,14 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     tail = Math.min(h * .43, h - cy + depth * .22);
     const crowded = compact || actions.left - copy.right < size * .4;
     const landingX = crowded ? size * .1 : (copy.right + actions.left) / 2 - box.left - cx;
+    const endY = compact ? Math.min(34, box.height * .06) + th / 2 : box.height * .51;
     layout = {
       w: box.width, h, pad, cx, cy, size, shiftX: size * (compact ? .12 : .40), shiftY: size * (compact ? .09 : .12),
-      tw: parts.phrase.offsetWidth, th, endY: compact ? parts.intro.offsetTop + th / 2 : box.height * .51,
+      tw: parts.phrase.offsetWidth, th, endY, deckLift: Math.max(0, box.height - endY - th / 2 - 18),
       landingX, landingY: h + depth * .9 - tail, depth, crowded,
     };
     dirty = true;
-    if (starting) position = clamp(inset - track.getBoundingClientRect().top, 0, travel + tail);
+    if (starting) position = clamp(window.scrollY - origin, 0, travel + tail);
     schedule();
   }
 

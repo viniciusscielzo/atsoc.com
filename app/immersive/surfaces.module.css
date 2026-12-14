@@ -24,6 +24,7 @@
     var(--entry, var(--base)), var(--base) var(--ramp-in, 0%),
     var(--base) calc(100% - var(--ramp-out, 0%)), var(--exit, var(--base)));
 }
+.surface > [data-signal] { z-index: 1; }
 .opening {
   composes: surface;
   --base: var(--paper-surface);
@@ -31,8 +32,10 @@
   --light: var(--base);
 }
 .productBody {
-  composes: opening;
+  composes: surface;
   --base: var(--porcelain);
+  --blue: var(--night-edge);
+  --light: var(--base);
 }
 .conversation {
   composes: surface;
@@ -80,7 +83,7 @@
   background: linear-gradient(to bottom, var(--blue) var(--ramp), #132c40 58%, var(--night-edge));
 }
 .ending > section { position: relative; z-index: 1; scroll-margin-block-start: calc(var(--mast-height) + .5rem); }
-.opening::before, .conversation::before, .report::before, .ending::before {
+.opening::before, .productBody::before, .conversation::before, .report::before, .ending::before {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -103,9 +106,9 @@
       color-mix(in oklab, var(--light) 97%, var(--haze)) 92%,
       var(--light));
 }
-.opening::before {
-  top: 0;
-  height: var(--entry-ramp);
+.opening::before, .productBody::before {
+  top: -2px;
+  height: calc(var(--entry-ramp) + 2px);
 }
 .legacy {
   position: relative;
