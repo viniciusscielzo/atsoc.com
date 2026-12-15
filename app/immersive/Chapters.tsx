@@ -1,5 +1,4 @@
 import Atendimentos from "./Atendimentos";
-import { cases } from "./support-cases";
 import SignalField from "./SignalField";
 import s from "./chapters.module.css";
 
@@ -19,42 +18,6 @@ const values = [
   ["Responsabilidade pelo chamado", "Investigar, explicar o próximo passo e registrar o que foi feito."],
   ["Conhecimento compartilhado", "Entregar à equipe do provedor informações que ela possa usar no próximo atendimento."],
 ];
-
-function Operation() {
-  return (
-    <>
-      <section id="operacao" className={s.problem} aria-labelledby="problem-heading">
-        <SignalField surface="night" mirrored />
-        <div className={s.wrap}>
-          <p className={s.kicker}>Depois do expediente</p>
-          <h2 id="problem-heading" className={s.heading}>Seu suporte terceirizado<br /> resolve ou <em>apenas encaminha?</em></h2>
-          <p className={s.lead}>O assinante já explicou a falha duas vezes. Sua equipe abre o chamado na manhã seguinte e encontra só um pedido de visita. Quais testes foram feitos? Por que ele voltou a chamar?</p>
-          <a className={s.textLink} href="#plantao">Veja como a ATSOC conduz o caso <span aria-hidden="true">↓</span></a>
-        </div>
-      </section>
-      <section className={s.operation} id="plantao" aria-labelledby="operation-heading">
-        <div className={s.scene}>
-          <picture>
-            <source media="(max-width: 640px)" srcSet="/chapters/plantao-sm.webp" />
-            <img src="/chapters/plantao.webp" width="1320" height="880" loading="lazy" alt="Cena ilustrativa de um técnico de headset durante o plantão noturno." />
-          </picture>
-          <div className={s.wrap}>
-            <div className={s.opCopy}>
-              <p className={s.clock}>Domingo <time dateTime="21:47">21h47</time></p>
-              <h2 id="operation-heading" className={s.heading}>A conexão caiu <em>de novo.</em></h2>
-              <p className={s.lead}>Amanhã ele trabalha de casa. Antes de pedir outro teste, o técnico da ATSOC abre o chamado de ontem e compara os horários das quedas.</p>
-              <a className={s.firstMessage} href="#atendimentos">
-                <span>Assinante · Conversa demonstrativa</span>
-                <q>{cases[0].messages[0][1]}</q>
-                <strong>Continuar a conversa <span aria-hidden="true">↓</span></strong>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
 
 function Solutions() {
   return (
@@ -139,7 +102,6 @@ function About() {
 export default function Chapters() {
   return (
     <div className={s.chapters}>
-      <Operation />
       <Atendimentos />
       <Reports />
       <About />
