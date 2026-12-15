@@ -158,9 +158,11 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
       compose(clamp(position / travel), fall, Math.max(0, target - travel));
       dirty = false;
     }
-    if (position >= travel + tail || offset < -innerHeight) return;
-
-    if (!player.ready) {
+    if (offset < -innerHeight) return;
+    if (position >= travel + tail || !player.ready) {
+      // On re-entry the first frame can have dt = 0, leaving the headset
+      // fully faded even though the scroll target has moved back up.
+      // Keep advancing the whole scene until it catches up with the scroll.
       if (position !== target) raf = requestAnimationFrame(tick);
       return;
     }
