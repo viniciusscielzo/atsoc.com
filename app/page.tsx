@@ -6,7 +6,7 @@ import InstitutionalFooter from "./immersive/InstitutionalFooter";
 import { SiteHeader } from "./immersive/SiteHeader";
 import styles from "./immersive/experience.module.css";
 
-const title = "ATSOC | Plantão de suporte técnico para provedores de internet";
+const title = "ATSOC";
 const description = "Suporte terceirizado com técnicos experientes em telecom. Continuidade no atendimento e relatórios mensais para a operação do seu provedor.";
 
 export const metadata: Metadata = {

@@ -7,9 +7,14 @@ import { SiteHeader } from "../immersive/SiteHeader";
 import layout from "../immersive/experience.module.css";
 import s from "./conecta.module.css";
 
+const title = "Conecta Base";
+const description = "A ATSOC procura o assinante após visitas e chamados recorrentes para ouvir sua experiência e registrar o que o provedor precisa acompanhar.";
+
 export const metadata: Metadata = {
-  title: { absolute: "Conecta Base | Contato ativo para provedores | ATSOC" },
-  description: "A ATSOC procura o assinante após visitas e chamados recorrentes para ouvir sua experiência e registrar o que o provedor precisa acompanhar.",
+  title: { absolute: title },
+  description,
+  openGraph: { title, description, locale: "pt_BR", type: "website" },
+  twitter: { card: "summary", title, description },
   robots: { index: false, follow: false },
 };
 

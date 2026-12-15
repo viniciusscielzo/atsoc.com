@@ -259,6 +259,7 @@ details[open] .plus::after { transform: rotate(0); }
   .problem .wrap { padding-top: 10rem; }
   .problem .textLink { font-size: .92rem; }
   .caseChoices { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .casePick:first-of-type { grid-column: 1 / -1; }
   .casePick { border: 1px solid #48677b; border-radius: .4rem; padding: .75rem; }
   .casePick:last-child { border-bottom-color: #48677b; }
   .casePick > span:first-of-type { font-size: .94rem; }
