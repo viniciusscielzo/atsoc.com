@@ -4,10 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import styles from "./experience.module.css";
 
-const sections = [
-  ["Atendimentos", "atendimentos"], ["Soluções", "solucoes"], ["Relatórios", "relatorios"],
-  ["Feedback em áudio", "feedback"], ["Sobre a ATSOC", "sobre"],
-];
+import { sections } from "./navigation";
 
 export function SiteHeader({ product = false }: { product?: boolean }) {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -49,13 +46,13 @@ export function SiteHeader({ product = false }: { product?: boolean }) {
           <img src="/logo-transparent.png" alt="ATSOC" width="112" height="43" />
         </a>
         <nav className={styles.desktopNav} aria-label="Navegação principal">{links}{productLink}</nav>
-        <a className={styles.headerContact} href={contact}>Contato comercial</a>
+        <a className={styles.headerContact} href={contact}>Falar com a ATSOC</a>
         <details className={styles.mobileMenu} ref={menu}>
           <summary>Menu<span aria-hidden="true" className={styles.menuIcon} /></summary>
           <nav aria-label="Navegação do menu" onClick={event => {
             if ((event.target as Element).closest("a") && menu.current) menu.current.open = false;
           }}>
-            {links}{productLink}<a href={contact}>Contato comercial</a>
+            {links}{productLink}<a href={contact}>Falar com a ATSOC</a>
           </nav>
         </details>
       </div>

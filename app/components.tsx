@@ -41,7 +41,7 @@ export function Header({ active }: { active: string }) {
     </header>
   );
 }
-export function Footer({ navigation = links }: { navigation?: string[][] } = {}) {
+export function Footer({ navigation = links, contact = whatsapp, description }: { navigation?: string[][]; contact?: string; description?: string } = {}) {
   return (
     <>
       <footer className="site-footer">
@@ -53,8 +53,7 @@ export function Footer({ navigation = links }: { navigation?: string[][] } = {})
               className="footer-logo"
             />
             <p>
-              Suporte técnico para provedores com foco em experiência do
-              cliente, retenção e crescimento sustentável.
+              {description ?? "Suporte técnico para provedores com foco em experiência do cliente, retenção e crescimento sustentável."}
             </p>
           </div>
           <div className="footer-nav">
@@ -72,7 +71,7 @@ export function Footer({ navigation = links }: { navigation?: string[][] } = {})
               <h4>Contato</h4>
               <ul>
               <li className="footer-direct-contact">
-                <a href={whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp +55 11 91606-0157">
+                <a href={contact} target="_blank" rel="noreferrer" aria-label="WhatsApp +55 11 91606-0157">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.7A8.5 8.5 0 1 1 20.5 11.7Z" />
                     <path d="M8.2 8c.4 3.8 3.9 7.1 7.6 7.7l1.2-1.5-2.4-1.1-.9 1c-1.5-.5-3.4-2.3-3.9-3.8l1-1L9.7 7Z" />
@@ -123,7 +122,7 @@ export function Footer({ navigation = links }: { navigation?: string[][] } = {})
         </div>
       </footer>
       <a
-        href={whatsapp}
+        href={contact}
         target="_blank"
         rel="noreferrer"
         className="whatsapp-float"

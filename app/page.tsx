@@ -6,7 +6,7 @@ import InstitutionalFooter from "./immersive/InstitutionalFooter";
 import { SiteHeader } from "./immersive/SiteHeader";
 import styles from "./immersive/experience.module.css";
 
-const title = "ATSOC | Atendimento e inteligência operacional para provedores";
+const title = "ATSOC | Plantão de suporte técnico para provedores de internet";
 const description = "Suporte terceirizado com técnicos experientes em telecom. Continuidade no atendimento e relatórios mensais para a operação do seu provedor.";
 
 export const metadata: Metadata = {
@@ -19,16 +19,16 @@ export const metadata: Metadata = {
 
 export default function Home() {
   const contact = new URL(whatsapp);
-  contact.searchParams.set("text", "Olá, vim pelo site da ATSOC. Quero conversar sobre uma situação real do plantão do meu provedor.");
+  contact.searchParams.set("text", "Olá! Vim pelo site da ATSOC. Tenho um caso do plantão do meu provedor e gostaria de saber como vocês conduziriam o atendimento.");
   return (
     <div id="inicio" className={styles.site}>
       <a href="#operacao" className={styles.skip}>Ir para a operação</a>
       <SiteHeader />
       <main>
         <ImmersiveHero contact={contact.href} />
-        <Chapters allowLocalPreview={process.env.VERCEL_ENV !== "production"} />
+        <Chapters />
       </main>
-      <InstitutionalFooter><Contact contact={contact.href} /></InstitutionalFooter>
+      <InstitutionalFooter contact={contact.href}><Contact contact={contact.href} /></InstitutionalFooter>
     </div>
   );
 }

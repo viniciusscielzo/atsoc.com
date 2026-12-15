@@ -10,19 +10,20 @@ export default function Atendimentos() {
   const item = cases[selected];
 
   return (
+    <>
     <section id="atendimentos" className={s.cases} aria-labelledby="chats-title">
       <SignalField surface="night" mirrored />
       <div className={s.wrap}>
         <div className={s.caseLayout}>
           <div className={s.caseIntro}>
             <p className={s.kicker}>Atendimentos por chat</p>
-            <h2 id="chats-title" className={s.heading}>Do outro lado<br /><em>da conversa.</em></h2>
-            <p className={s.lead}>Acompanhe o que o assinante conta, as perguntas que o técnico faz e o registro que fica para a equipe do provedor.</p>
+            <h2 id="chats-title" className={s.heading}>O que o técnico <em>investiga?</em></h2>
+            <p className={s.lead}>Acompanhe a conversa de domingo ou escolha outro caso. Veja como o técnico decide o que pode resolver à distância e quando acionar o provedor.</p>
             <fieldset className={s.caseChoices}>
-              <legend>Escolha um atendimento</legend>
+              <legend>Casos de plantão</legend>
               {cases.map((entry, index) => (
                 <label key={entry.title} className={s.casePick}>
-                  <input type="radio" name="atendimento" value={entry.title} checked={selected === index} onChange={() => setSelected(index)} aria-controls="conversa" />
+                  <input type="radio" name="atendimento" value={entry.title} checked={selected === index} onChange={() => setSelected(index)} aria-controls="conversa registro" />
                   <span>{entry.title}<small>{entry.subtitle}</small></span>
                   <span className={s.arrow} aria-hidden="true" />
                 </label>
@@ -32,7 +33,7 @@ export default function Atendimentos() {
           <article id="conversa" className={s.chat} aria-labelledby="chat-heading">
             <header className={s.chatHead}>
               <span className={s.chatMark} aria-hidden="true">•••</span>
-              <div><p>{item.source === "demonstration" ? "Conversa demonstrativa" : "Atendimento real autorizado"}</p><h3 id="chat-heading">{item.title}</h3></div>
+              <div><p>{item.source === "demonstration" ? "Conversa demonstrativa" : "Atendimento real autorizado"}</p><h3 id="chat-heading" aria-live="polite">{item.title}</h3></div>
             </header>
             <ol key={item.title} className={s.messages}>
               {item.messages.map(([speaker, message], index) => (
@@ -41,10 +42,32 @@ export default function Atendimentos() {
                 </li>
               ))}
             </ol>
-            <div className={s.record}><strong>Registro para o provedor</strong><p>{item.record}</p></div>
+            <div className={s.record}><strong>Desfecho do plantão</strong><p>{item.result}</p>
+              <a href="#resultados" className={s.logLink}>Ver o registro no provedor <span aria-hidden="true">↓</span></a></div>
           </article>
         </div>
       </div>
     </section>
+    <section id="resultados" className={s.morning} aria-labelledby="morning-title">
+      <SignalField surface="paper" />
+      <div className={s.wrap}>
+        <div className={s.morningGrid}>
+          <div className={s.morningIntro}>
+            <p className={s.clock}>Segunda-feira <time dateTime="08:00">08h00</time></p>
+            <h2 className={s.heading} id="morning-title">Sua equipe já sabe <em>o que aconteceu.</em></h2>
+            <p className={s.lead}>O histórico fica no sistema que seu provedor já usa. Quem assume o próximo turno pode retomar o caso sem pedir ao assinante que conte tudo de novo.</p>
+          </div>
+          <article id="registro" className={s.log} aria-labelledby="log-title">
+            <p className={s.kicker}>Registro do plantão · Exemplo</p>
+            <h3 id="log-title">{item.title}</h3>
+            <dl key={item.title}>{item.record.map(([label, value]) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}</dl>
+            <a href="#atendimentos" className={s.textLink}>Comparar outro caso <span aria-hidden="true">↑</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+    </>
   );
 }

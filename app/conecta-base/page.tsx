@@ -53,9 +53,21 @@ export default function ConectaBase() {
               <div key={title}><dt>{title}</dt><dd>{description}</dd></div>
             ))}</dl>
           </div>
+          <div className={s.followUp}>
+            <div className={s.frame}>
+              <div>
+                <p className={s.overline}>Depois do contato · Exemplo</p>
+                <h2>O que volta <em>para sua equipe?</em></h2>
+              </div>
+              <div className={s.reply}>
+                <blockquote>“Na sala melhorou. No quarto, a chamada ainda trava.”</blockquote>
+                <p>Registramos o retorno junto ao histórico da visita. Neste caso, a cobertura no quarto continua pendente. Sinalizamos o ponto à equipe responsável para revisão, conforme o fluxo combinado com o provedor.</p>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
-      <InstitutionalFooter product>
+      <InstitutionalFooter product contact={contact.href}>
         <section id="conversa-conecta" className={s.inquiry} aria-labelledby="conecta-contact-title">
           <div className={s.frame}>
             <h2 id="conecta-contact-title">Com quem você gostaria <em>de conversar primeiro?</em></h2>

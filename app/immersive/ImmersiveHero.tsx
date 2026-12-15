@@ -22,10 +22,10 @@ export default function ImmersiveHero({ contact }: { contact: string }) {
         <SignalField />
         <div data-stage className={styles.stage}>
           <div data-intro className={styles.intro}>
-            <p className={styles.eyebrow}>Suporte para provedores de internet</p>
+            <p className={styles.eyebrow}>Plantão técnico para provedores de internet</p>
             <h1 id="intro-heading" className={styles.title}>
-              <span><span>Seu provedor</span>{" "}<strong>cresce.</strong></span>{" "}
-              <span className={styles.rightPhrase}><span>Sua operação</span>{" "}<strong>evolui.</strong></span>
+              <span><span>Quem atende</span>{" "}<strong>seu assinante</strong></span>{" "}
+              <span className={styles.rightPhrase}><span>também</span>{" "}<strong>investiga.</strong></span>
             </h1>
           </div>
           <p data-through className={styles.through}>
@@ -42,15 +42,15 @@ export default function ImmersiveHero({ contact }: { contact: string }) {
           </div>
         </div>
         <div data-deck className={styles.deck}>
-          <p>Depois do expediente, um técnico de telecom atende seu assinante em nome do provedor e acompanha o chamado até o fim.</p>
+          <p>Fora do horário comercial, um técnico de telecom atende em nome do seu provedor e conduz o atendimento remoto sem transferir o assinante.</p>
           <div className={styles.actions}>
-            <a className={styles.primary} href="#operacao">Conheça o plantão</a>
-            <a className={styles.secondary} href={contact}>Fale com um especialista</a>
+            <a className={styles.primary} href="#atendimentos">Ver um atendimento</a>
+            <a className={styles.secondary} href={contact} target="_blank" rel="noreferrer">Conversar no WhatsApp</a>
           </div>
         </div>
         <a href="#operacao" className={styles.scrollHint}>
           <span className={styles.scrollMark} aria-hidden="true"><i /></span>
-          Explore a operação
+          O que muda na prática?
         </a>
       </div>
     </section>

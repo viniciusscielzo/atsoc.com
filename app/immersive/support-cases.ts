@@ -3,42 +3,83 @@ type SupportCase = {
   title: string;
   subtitle: string;
   messages: ["Assinante" | "Técnico", string][];
-  record: string;
+  result: string;
+  record: [string, string][];
 };
 
 export const cases: SupportCase[] = [
   {
     source: "demonstration",
-    title: "Wi-Fi em um cômodo", subtitle: "Diagnóstico remoto",
-    messages: [
-      ["Assinante", "Na sala a internet funciona. Quando vou para o quarto, a chamada começa a travar."],
-      ["Técnico", "Vou acompanhar com você. É no mesmo celular? Vamos comparar a conexão perto do roteador e depois no quarto."],
-      ["Assinante", "Perto do roteador ficou normal. No quarto, o sinal quase some."],
-      ["Técnico", "Isso aponta para a cobertura do Wi-Fi nesse cômodo. Vamos ajustar a posição do roteador e repetir o teste no mesmo lugar."],
-      ["Assinante", "Agora consegui fazer a chamada no quarto também."],
-    ],
-    record: "O técnico registra onde o sinal falhava, o ajuste feito e o novo teste com o assinante.",
-  },
-  {
-    source: "demonstration",
-    title: "Sem sinal na fibra", subtitle: "Encaminhamento para campo",
-    messages: [
-      ["Assinante", "Fiquei sem internet e apareceu uma luz vermelha escrita LOS."],
-      ["Técnico", "Vou verificar o equipamento pelo sistema e se há alguma ocorrência na sua região. Quando você percebeu a queda?"],
-      ["Assinante", "Agora à noite. A luz continua piscando."],
-      ["Técnico", "O equipamento está sem sinal óptico. Vou registrar o que verificamos e encaminhar a visita à equipe do seu provedor."],
-    ],
-    record: "A equipe de campo recebe o sintoma, as verificações remotas e o motivo da visita na ordem de serviço.",
-  },
-  {
-    source: "demonstration",
-    title: "Quedas recorrentes", subtitle: "Histórico e investigação",
+    title: "Quedas recorrentes",
+    subtitle: "Histórico e investigação",
     messages: [
       ["Assinante", "A conexão caiu de novo. Eu já tinha avisado ontem."],
-      ["Técnico", "Já localizei seu atendimento anterior. Vou comparar os horários das quedas com os registros do equipamento. Ocorreu no cabo e no Wi-Fi?"],
-      ["Assinante", "Nos dois. O computador do escritório também caiu."],
-      ["Técnico", "Encontrei quedas nos horários que você indicou. Vou reunir os registros e pedir à equipe de redes do provedor que investigue esse trecho."],
+      ["Técnico", "Achei o chamado de ontem, às 21h12. Hoje caiu só no Wi-Fi ou o computador ligado por cabo também perdeu a conexão?"],
+      ["Assinante", "Os dois caíram juntos, faz uns cinco minutos. Já voltou, mas amanhã trabalho de casa."],
+      ["Técnico", "Vi uma interrupção às 21h42, perto do horário de ontem. A luz do aparelho de fibra mudou de cor?"],
+      ["Assinante", "Não, ficou verde o tempo todo."],
+      ["Técnico", "A conexão está ativa agora. Vou passar os dois horários e o que verificamos à equipe de redes para investigar a causa dessas quedas."],
     ],
-    record: "O NOC recebe os horários, o histórico e os testes realizados para dar continuidade à investigação.",
+    result: "Conexão restabelecida. A causa das quedas segue em investigação pelo NOC.",
+    record: [
+      ["Histórico", "Segundo contato em dois dias. Queda no sábado às 21h12 e no domingo às 21h42."],
+      ["Verificação", "Cabo e Wi-Fi caíram juntos. O assinante relatou luz verde na fibra. Interrupção confirmada no histórico de conexão."],
+      ["Próximo passo", "NOC do provedor avisado para comparar os dois horários com os eventos de rede na região."],
+    ],
+  },
+  {
+    source: "demonstration",
+    title: "Velocidade limitada",
+    subtitle: "Solução remota",
+    messages: [
+      ["Assinante", "Troquei de plano, mas meu computador não passa de 95 mega."],
+      ["Técnico", "Seu plano já aparece atualizado. Vi que a porta do roteador está conectada a 100 mega. O computador está ligado direto nela?"],
+      ["Assinante", "Sim, com um cabo antigo. Tenho outro aqui."],
+      ["Técnico", "Vamos trocar só esse cabo. Vou acompanhar daqui se a velocidade da porta muda."],
+      ["Assinante", "Troquei. Posso testar?"],
+      ["Técnico", "Pode. Agora a porta conectou a 1 giga. Repita o teste no mesmo computador, por favor."],
+      ["Assinante", "Agora deu 489 mega. Ficou certinho!"],
+    ],
+    result: "Velocidade confirmada pelo assinante durante a conversa. Atendimento concluído remotamente.",
+    record: [
+      ["Sintoma", "Teste por cabo limitado a 95 Mb/s após mudança para o plano de 500 Mb/s."],
+      ["Verificação", "Porta LAN conectada a 100 Mb/s. Após a troca do cabo pelo assinante, passou a 1 Gb/s."],
+      ["Desfecho", "Novo teste no mesmo computador atingiu 489 Mb/s. Assinante confirmou a normalização."],
+    ],
+  },
+  {
+    source: "demonstration",
+    title: "Sem sinal na fibra",
+    subtitle: "Acionamento da equipe de campo",
+    messages: [
+      ["Assinante", "Fiquei sem internet e apareceu uma luz vermelha escrita LOS."],
+      ["Técnico", "Estou verificando o equipamento e se há uma ocorrência na região. Quando percebeu a queda?"],
+      ["Assinante", "Pouco depois das nove. A luz continua piscando."],
+      ["Técnico", "O aparelho está sem comunicação e não há falha geral registrada. Vou abrir uma ordem de serviço com esses dados para a equipe verificar a fibra no local."],
+    ],
+    result: "Ordem de serviço aberta com os sintomas e as verificações do plantão.",
+    record: [
+      ["Sintoma", "Sem conexão desde pouco depois das 21h. Luz LOS vermelha piscando."],
+      ["Verificação", "Equipamento sem comunicação no sistema. Nenhuma ocorrência geral identificada na consulta."],
+      ["Próximo passo", "Ordem de serviço direcionada à equipe de campo para verificar o sinal óptico no local."],
+    ],
+  },
+  {
+    source: "demonstration",
+    title: "Wi-Fi em um cômodo",
+    subtitle: "Orientação e novo teste",
+    messages: [
+      ["Assinante", "Na sala a internet funciona. Quando vou para o quarto, a chamada começa a travar."],
+      ["Técnico", "Vamos comparar a conexão no mesmo celular, primeiro perto do roteador e depois no quarto."],
+      ["Assinante", "Perto dele ficou normal. No quarto, o sinal quase some."],
+      ["Técnico", "Parece uma questão de cobertura. Dá para colocar o roteador em um ponto mais aberto e repetir a chamada no quarto?"],
+      ["Assinante", "Tirei de trás da TV. Agora consegui fazer a chamada no quarto também."],
+    ],
+    result: "O assinante repetiu a chamada no quarto e confirmou a melhora.",
+    record: [
+      ["Sintoma", "Videochamada travando no quarto, com sinal fraco no celular."],
+      ["Verificação", "Chamada normal perto do roteador. Assinante reposicionou o equipamento que estava atrás da TV."],
+      ["Desfecho", "Chamada repetida no mesmo cômodo e no mesmo celular, sem travamentos. Atendimento concluído remotamente."],
+    ],
   },
 ];
