@@ -63,7 +63,7 @@ function Reports() {
               {outcomes.map(([label, count]) => <i key={label} style={{ flexGrow: count }} />)}
             </div>
             <dl className={s.numbers}>{outcomes.map(([title, count]) => <div key={title}><dt>{title}</dt><dd>{count}</dd></div>)}</dl>
-            <p className={s.finding}><strong>Ponto de atenção</strong>As quedas entre 21h e 22h se repetiram em uma mesma região. Sugerimos ao NOC comparar os horários dos chamados com os eventos de rede daquele trecho.</p>
+            <p className={s.finding}><strong>Ponto de atenção</strong>Em parte dos chamados recorrentes, a falha também afetou aparelhos ligados por cabo. Sugerimos revisar os testes de cada ocorrência antes de atribuir as quedas ao Wi-Fi.</p>
           </article>
         </div>
       </div>

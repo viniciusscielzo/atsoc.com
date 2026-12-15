@@ -25,9 +25,9 @@ function Operation({ onContinue }: { onContinue: () => void }) {
           </picture>
           <div className={s.wrap}>
             <div className={s.opCopy}>
-              <p className={s.clock}>Domingo <time dateTime="21:47">21h47</time></p>
+              <p className={s.clock}>Domingo <time dateTime="21:47">às 21h47</time></p>
               <h2 id="operation-heading" className={s.heading}>A conexão caiu <em>de novo.</em></h2>
-              <p className={s.lead}>Amanhã o assinante trabalha de casa. Antes de pedir outro teste, o técnico da ATSOC abre o chamado de ontem e compara os horários das quedas.</p>
+              <p className={s.lead}>Amanhã o assinante trabalha de casa. O técnico da ATSOC revê os testes do chamado anterior e investiga a falha atual para entender se os dois episódios têm relação.</p>
               <a className={s.firstMessage} href="#atendimentos" onClick={onContinue}>
                 <span>Assinante · Conversa demonstrativa</span>
                 <q>{cases[0].messages[0][1]}</q>
@@ -90,7 +90,7 @@ export default function Atendimentos() {
       <div className={s.wrap}>
         <div className={s.morningGrid}>
           <div className={s.morningIntro}>
-            <p className={s.clock}>Segunda-feira <time dateTime="08:00">08h00</time></p>
+            <p className={s.clock}>Segunda-feira <time dateTime="08:00">às 08h00</time></p>
             <h2 className={s.heading} id="morning-title">Sua equipe já sabe <em>o que aconteceu.</em></h2>
             <p className={s.lead}>O histórico fica no sistema que seu provedor já usa. Quem assume o próximo turno pode retomar o caso sem pedir ao assinante que conte tudo de novo.</p>
           </div>

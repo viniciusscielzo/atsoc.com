@@ -49,9 +49,8 @@
 .scene .wrap { padding-block: clamp(5.5rem, 9vw, 10rem); }
 .opCopy { width: 47%; }
 .opCopy .lead { text-wrap: pretty; color: #e1ebf4; max-width: 36ch; }
-.clock { display: flex; align-items: center; gap: .85rem; font-size: .84rem; font-weight: 580; text-transform: uppercase; letter-spacing: .1em; }
-.clock time { display: inline-flex; gap: .7rem; align-items: center; font-weight: 480; font-size: 1.15rem; letter-spacing: -.02em; text-transform: none; font-variant-numeric: tabular-nums; }
-.clock time::before { content: ""; display: block; width: 2.8rem; background: currentColor; opacity: .56; height: 1px; }
+.clock { display: flex; align-items: baseline; gap: .5rem; font-size: .84rem; font-weight: 580; text-transform: uppercase; letter-spacing: .1em; }
+.clock time { font-weight: 480; font-size: 1.15rem; letter-spacing: -.02em; text-transform: none; font-variant-numeric: tabular-nums; }
 .opCopy .clock { color: #c2e3fa; }
 .opCopy .firstMessage {
   display: grid; gap: .44rem; max-width: 24rem; padding: 1.2rem 1.45rem; margin-top: .6rem;
