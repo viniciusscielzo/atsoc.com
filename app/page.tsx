@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "./site";
+import ServiceSchema from "./ServiceSchema";
 import { whatsapp } from "./components";
 import ImmersiveHero from "./immersive/ImmersiveHero";
 import Chapters, { Contact } from "./immersive/Chapters";
@@ -7,15 +8,9 @@ import { SiteHeader } from "./immersive/SiteHeader";
 import styles from "./immersive/experience.module.css";
 
 const title = "ATSOC";
-const description = "Suporte terceirizado com técnicos experientes em telecom. Continuidade no atendimento e relatórios mensais para a operação do seu provedor.";
+const description = "Suporte técnico terceirizado para provedores de internet fora do horário comercial. O mesmo técnico de telecom atende o assinante do início ao fim.";
 
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  robots: { index: false, follow: false },
-  openGraph: { title, description, locale: "pt_BR", type: "website" },
-  twitter: { card: "summary", title, description },
-};
+export const metadata = pageMetadata("/", title, description);
 
 export default function Home() {
   const contact = new URL(whatsapp);
@@ -23,6 +18,7 @@ export default function Home() {
   return (
     <div id="inicio" className={styles.site}>
       <a href="#operacao" className={styles.skip}>Ir para a operação</a>
+      <ServiceSchema name="Plantão de suporte técnico para provedores de internet" path="/" description={description} />
       <SiteHeader />
       <main>
         <ImmersiveHero contact={contact.href} />

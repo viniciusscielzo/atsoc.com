@@ -10,6 +10,8 @@
 }
 :global(body):has(.site) { overflow-x: clip; background: #07162b; }
 :global(body):has(.site)::before,:global(body):has(.site)::after { content: none; }
+/* Let the final text and the footer gradient share the same stacking context. */
+.site > main { z-index: auto; }
 .site h1,.site h2,.site p { margin: 0; }
 .site a { color: inherit; }
 .site :focus-visible { outline: 2px solid #90cdf7; outline-offset: 5px; }

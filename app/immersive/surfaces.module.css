@@ -76,8 +76,8 @@
 }
 .ending {
   position: relative;
-  /* Match the global main layer so the upper half of the blend remains visible. */
-  z-index: 1;
+  /* The blend paints over the preceding background, below the content at level 1. */
+  z-index: auto;
   color: #f0f5f9;
   --blue: var(--closing-blue);
   --light: var(--porcelain);

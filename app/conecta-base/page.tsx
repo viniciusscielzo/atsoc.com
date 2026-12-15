@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../site";
+import ServiceSchema from "../ServiceSchema";
 import Link from "next/link";
 import { whatsapp } from "../components";
 import InstitutionalFooter from "../immersive/InstitutionalFooter";
@@ -10,13 +11,7 @@ import s from "./conecta.module.css";
 const title = "Conecta Base";
 const description = "A ATSOC procura o assinante após visitas e chamados recorrentes para ouvir sua experiência e registrar o que o provedor precisa acompanhar.";
 
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  openGraph: { title, description, locale: "pt_BR", type: "website" },
-  twitter: { card: "summary", title, description },
-  robots: { index: false, follow: false },
-};
+export const metadata = pageMetadata("/conecta-base", title, description);
 
 const occasions = [
   ["Depois da visita", "A ordem de serviço foi encerrada. Perguntamos se o assinante conseguiu voltar a usar a conexão no cômodo ou no aparelho em que sentia o problema."],
@@ -30,6 +25,7 @@ export default function ConectaBase() {
   return (
     <div className={layout.site}>
       <a href="#conecta-conteudo" className={layout.skip}>Ir para o Conecta Base</a>
+      <ServiceSchema name="Conecta Base" path="/conecta-base" description={description} />
       <SiteHeader product />
       <main id="conecta-conteudo" className={s.page}>
         <section className={s.hero} aria-labelledby="conecta-title">

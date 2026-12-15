@@ -51,13 +51,14 @@ export function Footer({ navigation = links, contact = whatsapp, description }: 
               src="/logo-transparent.png"
               alt="ATSOC"
               className="footer-logo"
+              width="130" height="50" loading="lazy"
             />
             <p>
               {description ?? "Suporte técnico para provedores com foco em experiência do cliente, retenção e crescimento sustentável."}
             </p>
           </div>
           <div className="footer-nav">
-            <h4>Navegação</h4>
+            <h3>Navegação</h3>
             <ul>
               {navigation.map(([name, href]) => (
                 <li key={href}>
@@ -68,7 +69,7 @@ export function Footer({ navigation = links, contact = whatsapp, description }: 
           </div>
           <div className="footer-contact-area">
             <div className="footer-contact">
-              <h4>Contato</h4>
+              <h3>Contato</h3>
               <ul>
               <li className="footer-direct-contact">
                 <a href={contact} target="_blank" rel="noreferrer" aria-label="WhatsApp +55 11 91606-0157">

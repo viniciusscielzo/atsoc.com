@@ -348,7 +348,7 @@ textarea { min-height: 140px; resize: vertical; }
 .footer-nav, .footer-contact { width: 270px; }
 .footer-contact-area { width: 390px; display: grid; grid-template-columns: 270px 78px; gap: 28px; align-items: center; }
 .footer-logo { width: 130px; margin-bottom: 12px; }
-.site-footer h4 { margin: 0 0 12px; font-size: 17px; }
+.site-footer h3 { margin: 0 0 12px; font-size: 17px; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; }
 .footer-nav ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 22px; }
 .footer-contact ul { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; }
