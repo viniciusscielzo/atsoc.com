@@ -84,9 +84,10 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     w: 0, h: 0, pad: 0, cx: 0, cy: 0, size: 0, shiftX: 0, shiftY: 0,
     tw: 0, th: 0, endY: 0, landingX: 0, landingY: 0, depth: 0, deckLift: 0, crowded: false,
   };
-  let dirty = true;
+  let enabled = false, dirty = true;
 
   function reset() {
+    enabled = false;
     cancelAnimationFrame(raf); raf = 0;
     player?.dispose(); player = null; angle = 0; phase = 0;
     delete track.dataset.motion;
@@ -95,10 +96,27 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     [parts.product, parts.phrase, parts.intro, parts.deck].forEach(el => el.removeAttribute("style"));
   }
   function schedule() {
-    if (!disposed && player && !raf && !document.hidden) {
+    if (!disposed && enabled && !raf && !document.hidden) {
       last = performance.now();
       raf = requestAnimationFrame(tick);
     }
+  }
+  // The first section starts directly under the sticky header. A restored
+  // page may report a fractional scroll offset, even at the very top.
+  function offsetFromStart() {
+    const y = window.scrollY;
+    return y <= 1 ? 0 : Math.max(0, y - origin);
+  }
+  function syncScroll() {
+    if (!enabled || disposed) return;
+    // A jump to the top must restore the DOM even when the browser has
+    // stopped the animation clock or suspended the WebGL context.
+    if (offsetFromStart() === 0 && (position !== 0 || dirty)) {
+      position = 0;
+      compose(0, 0, 0);
+      dirty = false;
+    }
+    schedule();
   }
   function compose(p: number, fall: number, release: number) {
     const { w, h, pad, cx, cy, size, tw, th, shiftX, shiftY, endY, landingX, landingY, depth, deckLift, crowded } = layout;
@@ -144,8 +162,8 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
 
   function tick(now: number) {
     raf = 0;
-    if (!player || disposed || document.hidden) return;
-    const offset = window.scrollY - origin;
+    if (!enabled || disposed || document.hidden) return;
+    const offset = offsetFromStart();
     const target = clamp(offset, 0, travel + tail);
     const moving = position !== target;
     if (!dirty && !moving && position === travel + tail) return;
@@ -158,8 +176,7 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
       compose(clamp(position / travel), fall, Math.max(0, target - travel));
       dirty = false;
     }
-    if (offset < -innerHeight) return;
-    if (position >= travel + tail || !player.ready) {
+    if (position >= travel + tail || !player?.ready) {
       // On re-entry the first frame can have dt = 0, leaving the headset
       // fully faded even though the scroll target has moved back up.
       // Keep advancing the whole scene until it catches up with the scroll.
@@ -179,20 +196,20 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     raf = requestAnimationFrame(tick);
   }
   function configure() {
-    if (disposed || lost) return;
+    if (disposed) return;
     const inset = parts.header.offsetHeight;
     origin = track.getBoundingClientRect().top + window.scrollY - inset;
     const slow = device.connection?.saveData || /(^|-)2g$/.test(device.connection?.effectiveType || "");
     if (reduced.matches || slow || (device.deviceMemory ?? 4) <= 2 || screen.offsetHeight > innerHeight - inset + 5) {
-      if (player) reset();
+      if (enabled) reset();
       return;
     }
-    if (player && compact !== phone.matches) reset();
+    if (enabled && compact !== phone.matches) reset();
     compact = phone.matches;
-    const starting = !player;
+    const starting = !enabled;
     const small = compact && ((window.devicePixelRatio || 1) < 1.5 || (device.deviceMemory ?? 8) <= 4);
-    player ??= createPlayer(canvas, small, schedule);
-    if (!player) return;
+    if (!lost) player ??= createPlayer(canvas, small, schedule);
+    enabled = true;
     track.dataset.motion = "on";
     travel = Math.max(1,track.offsetHeight - screen.offsetHeight);
     const box = parts.stage.getBoundingClientRect(), cradle = parts.mount.getBoundingClientRect();
@@ -215,19 +232,20 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
       landingX, landingY: h + depth * .9 - tail, depth, crowded,
     };
     dirty = true;
-    if (starting) position = clamp(window.scrollY - origin, 0, travel + tail);
-    schedule();
+    if (starting) position = clamp(offsetFromStart(), 0, travel + tail);
+    syncScroll();
   }
 
   function visibility() {
     if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
-    else schedule();
+    else syncScroll();
   }
   function contextLost(event: Event) {
     event.preventDefault();
     lost = true;
-    cancelAnimationFrame(raf); raf = 0;
+    // Only the renderer is unavailable. Keep the scroll scene and poster.
     player?.dispose(); player = null;
+    syncScroll();
   }
   function restored() {
     lost = false;
@@ -237,7 +255,8 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
   canvas.addEventListener("webglcontextrestored", restored);
   const observer = new ResizeObserver(configure);
   [parts.header,screen,parts.stage,parts.phrase,parts.deck].forEach(el=>observer.observe(el));
-  window.addEventListener("scroll",schedule,{passive:true});
+  window.addEventListener("scroll",syncScroll,{passive:true});
+  window.addEventListener("scrollend",syncScroll);
   window.addEventListener("resize",configure);
   window.addEventListener("pageshow",configure);
   document.addEventListener("visibilitychange",visibility);
@@ -251,7 +270,8 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     observer.disconnect();
     canvas.removeEventListener("webglcontextlost", contextLost);
     canvas.removeEventListener("webglcontextrestored", restored);
-    window.removeEventListener("scroll",schedule);
+    window.removeEventListener("scroll",syncScroll);
+    window.removeEventListener("scrollend",syncScroll);
     window.removeEventListener("resize",configure);
     window.removeEventListener("pageshow",configure);
     document.removeEventListener("visibilitychange",visibility);
