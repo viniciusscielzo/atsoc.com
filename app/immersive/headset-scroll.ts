@@ -1,5 +1,5 @@
-const frames = 48;
-const sheets = frames / 4;
+import { createRenderer, sheetCount, views } from "./headset-renderer";
+
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 function ease(start: number, end: number, n: number) {
   const x = clamp((n - start) / (end - start));
@@ -15,92 +15,52 @@ type Network = EventTarget & { saveData?: boolean; effectiveType?: string };
 type Device = Navigator & { deviceMemory?: number; connection?: Network };
 
 function createPlayer(canvas: HTMLCanvasElement, compact: boolean, wake: () => void) {
-  const ctx = canvas.getContext("2d", { alpha: true });
-  if (!ctx) return null;
   const size = compact ? 448 : 704;
-  canvas.width = canvas.height = size;
-  const small = new Image();
-  const detailed = new Map<number, HTMLImageElement>();
-  const loading = new Map<number, HTMLImageElement>();
-  const failed = new Set<number>();
-  let wanted: number[] = [];
-  let group = -1;
-  let direction = 1;
-  let active = true;
-  let lowReady = false;
+  const renderer = createRenderer(canvas, size);
+  if (!renderer) return null;
+  let active = true, ready = false, shown = false;
+  let next = 0;
+  const urls = ["/immersive/turn-vectors.webp", ...Array.from({ length: sheetCount }, (_, i) =>
+    `/immersive/${compact ? "compact" : "wide"}/${String(i).padStart(2, "0")}.webp`
+  )];
 
-  small.decoding = "async";
-  small.fetchPriority = "high";
-  small.onload = () => { lowReady = true; wake(); };
-  small.src = "/immersive/rotation.webp";
-
-  function fill() {
+  // Decode once, in a small queue. The full-resolution poster stays visible
+  // until the entire sweep is resident, including the return trip.
+  async function decode(url: string) {
+    const image = new Image();
+    image.decoding = "async";
+    image.src = url;
+    await image.decode();
+    return image;
+  }
+  const load = async () => {
+    while (active && next < urls.length) {
+      const i = next++;
+      const image = await decode(urls[i]).catch(() => active ? decode(urls[i]) : null);
+      if (!active || !image) return;
+      renderer.add(i === 0 ? sheetCount : i - 1, image);
+    }
+  };
+  const dispose = () => {
     if (!active) return;
-    for (const index of wanted) {
-      if (loading.size >= 2) return;
-      if (index < 0 || index >= sheets || loading.has(index) || detailed.has(index) || failed.has(index)) continue;
-      const image = new Image();
-      loading.set(index, image);
-      image.decoding = "async";
-      image.fetchPriority = "low";
-      const finish = (success: boolean) => {
-        if (!active) return;
-        loading.delete(index);
-        if (success && Math.abs(group - index) <= 2) detailed.set(index, image);
-        if (!success) failed.add(index);
-        fill();
-        wake();
-      };
-      image.onload = () => { image.decode().then(() => finish(true), () => finish(false)); };
-      image.onerror = () => finish(false);
-      image.src = `/immersive/${compact ? "compact" : "wide"}/${String(index).padStart(2,"0")}.webp`;
-    }
-  }
+    active = ready = false;
+    renderer.dispose();
+    delete canvas.dataset.ready;
+  };
+  Promise.all([load(), load(), load()]).then(() => {
+    if (!active) return;
+    ready = true;
+    wake();
+  }).catch(dispose);
 
-  function warm(angle: number, previous: number) {
-    const next = Math.floor(angle / 4);
-    const sign = angle >= previous ? 1 : -1;
-    if (next === group && sign === direction) return;
-    group = next; direction = sign;
-    wanted = [next, next + sign, next - sign, next + 2 * sign];
-    for (const key of detailed.keys()) if (Math.abs(key - next) > 2) detailed.delete(key);
-    fill();
-  }
-
-  function paint(angle: number) {
-    if (!ctx) return false;
-    const a = Math.floor(angle), b = Math.min(a + 1, frames - 1);
-    const highA = detailed.get(Math.floor(a / 4)), highB = detailed.get(Math.floor(b / 4));
-    const useHigh = Boolean(highA && highB);
-    if (!useHigh && !lowReady) return false;
-    const columns = useHigh ? 2 : 8;
-    const tile = useHigh ? size : small.naturalWidth / columns;
-    const draw = (image: HTMLImageElement, frame: number, alpha: number) => {
-      const i = useHigh ? frame % 4 : frame;
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(image, (i % columns) * tile, Math.floor(i / columns) * tile, tile, tile, 0, 0, size, size);
-    };
-    const fraction = angle - a;
-    ctx.clearRect(0, 0, size, size);
-    draw(useHigh ? highA! : small, a, 1 - fraction);
-    if (fraction > 0) {
-      // Weighted premultiplied pixels preserve opaque hardware between physical poses.
-      ctx.globalCompositeOperation = "lighter";
-      draw(useHigh ? highB! : small, b, fraction);
-      ctx.globalCompositeOperation = "source-over";
-    }
-    ctx.globalAlpha = 1;
-    canvas.dataset.angle = angle.toFixed(3);
-    return true;
-  }
-
-  return { warm, paint, dispose() {
-    active = false;
-    small.onload = null;
-    for (const img of loading.values()) img.onload = img.onerror = null;
-    detailed.clear(); loading.clear();
-    delete canvas.dataset.angle;
-  } };
+  return {
+    get ready() { return ready; },
+    paint(angle: number) {
+      renderer.paint(angle);
+      if (!shown) { canvas.dataset.ready = ""; shown = true; }
+    },
+    dispose,
+  };
 }
 
 export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, canvas: HTMLCanvasElement) {
@@ -116,7 +76,7 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
   const phone = matchMedia("(max-width: 700px)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const device = navigator as Device;
-  let compact = phone.matches, disposed = false;
+  let compact = phone.matches, disposed = false, lost = false;
   let player: ReturnType<typeof createPlayer> = null;
   let raf = 0, last = 0, position = 0, angle = 0, phase = 0;
   let origin = 0, travel = 1, tail = 1;
@@ -189,11 +149,7 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     const target = clamp(offset, 0, travel + tail);
     const moving = position !== target;
     if (!dirty && !moving && position === travel + tail) return;
-    if (!dirty && !moving && now - last < 1000 / 36) {
-      raf = requestAnimationFrame(tick);
-      return;
-    }
-    const dt = clamp((now - last) / 1000, .001, .25);
+    const dt = clamp((now - last) / 1000, 0, .1);
     last = now;
     position += (target - position) * (1 - Math.exp(-dt / .078));
     if (Math.abs(position - target) < .15 || offset >= travel + tail + layout.depth) position = target;
@@ -204,18 +160,24 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     }
     if (position >= travel + tail || offset < -innerHeight) return;
 
+    if (!player.ready) {
+      if (position !== target) raf = requestAnimationFrame(tick);
+      return;
+    }
+
     // The rendered views form an arc. A cosine turns at each end without
     // jumping between the two profiles or restarting when the scroll stops.
-    phase = (phase + dt * Math.PI / 7) % (Math.PI * 2);
+    // Follow the display clock. A long task should not fling the microphone
+    // across the screen on the first frame after the interruption.
+    phase = (phase + Math.min(dt, .04) * Math.PI / 7) % (Math.PI * 2);
     const turn = phase + Math.PI * (.88 * position / travel + .7 * fall);
-    const goal = (frames - 1) * (1 - Math.cos(turn)) / 2;
-    const next = angle + clamp(goal - angle, -105 * dt, 105 * dt);
-    player.warm(next, angle);
-    if (player.paint(next)) angle = next;
+    const goal = (views - 1) * (1 - Math.cos(turn)) / 2;
+    angle += clamp(goal - angle, -105 * dt, 105 * dt);
+    player.paint(angle);
     raf = requestAnimationFrame(tick);
   }
   function configure() {
-    if (disposed) return;
+    if (disposed || lost) return;
     const inset = parts.header.offsetHeight;
     origin = track.getBoundingClientRect().top + window.scrollY - inset;
     const slow = device.connection?.saveData || /(^|-)2g$/.test(device.connection?.effectiveType || "");
@@ -226,7 +188,8 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     if (player && compact !== phone.matches) reset();
     compact = phone.matches;
     const starting = !player;
-    player ??= createPlayer(canvas,compact,schedule);
+    const small = compact && ((window.devicePixelRatio || 1) < 1.5 || (device.deviceMemory ?? 8) <= 4);
+    player ??= createPlayer(canvas, small, schedule);
     if (!player) return;
     track.dataset.motion = "on";
     travel = Math.max(1,track.offsetHeight - screen.offsetHeight);
@@ -254,12 +217,28 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     schedule();
   }
 
+  function visibility() {
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+    else schedule();
+  }
+  function contextLost(event: Event) {
+    event.preventDefault();
+    lost = true;
+    cancelAnimationFrame(raf); raf = 0;
+    player?.dispose(); player = null;
+  }
+  function restored() {
+    lost = false;
+    configure();
+  }
+  canvas.addEventListener("webglcontextlost", contextLost);
+  canvas.addEventListener("webglcontextrestored", restored);
   const observer = new ResizeObserver(configure);
   [parts.header,screen,parts.stage,parts.phrase,parts.deck].forEach(el=>observer.observe(el));
   window.addEventListener("scroll",schedule,{passive:true});
   window.addEventListener("resize",configure);
   window.addEventListener("pageshow",configure);
-  document.addEventListener("visibilitychange",schedule);
+  document.addEventListener("visibilitychange",visibility);
   reduced.addEventListener("change",configure);
   phone.addEventListener("change",configure);
   device.connection?.addEventListener("change",configure);
@@ -268,10 +247,12 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
   return () => {
     disposed = true;
     observer.disconnect();
+    canvas.removeEventListener("webglcontextlost", contextLost);
+    canvas.removeEventListener("webglcontextrestored", restored);
     window.removeEventListener("scroll",schedule);
     window.removeEventListener("resize",configure);
     window.removeEventListener("pageshow",configure);
-    document.removeEventListener("visibilitychange",schedule);
+    document.removeEventListener("visibilitychange",visibility);
     reduced.removeEventListener("change",configure);
     phone.removeEventListener("change",configure);
     device.connection?.removeEventListener("change",configure);
