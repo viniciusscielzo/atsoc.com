@@ -15,7 +15,25 @@
 .site :focus-visible { outline: 2px solid #90cdf7; outline-offset: 5px; }
 .skip { position: absolute; z-index: 30; left: 1rem; top: .75rem; padding: .65rem 1rem; color: #07162b !important; background: white; transform: translateY(-180%); }
 .skip:focus { transform: none; }
-.mast { position: sticky; top: 0; z-index: 18; background: #08192c; border-bottom: 1px solid #263a4e; }
+.mast {
+  position: sticky; top: 0; z-index: 18;
+  background: rgb(5 21 39 / 76%);
+  border-bottom: 1px solid rgb(203 231 255 / 12%);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px) saturate(125%);
+  transition: background-color .32s ease, border-color .32s ease, backdrop-filter .32s ease;
+}
+.mast[data-over-opening] {
+  background-color: rgb(5 21 39 / 27%);
+  border-color: rgb(203 231 255 / 7%);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+/* Let the upper waves continue behind the sticky header without changing scroll geometry. */
+.site main > section:first-child [data-signal="hero"] { top: calc(-1 * var(--mast-height)); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mast { background-color: rgb(5 21 39 / 92%); }
+}
 .header,.deck,.stage { width: min(100%, 120rem); margin-inline: auto; padding-inline: var(--gutter); }
 .header { height: calc(var(--mast-height) - 1px); display: flex; gap: clamp(.9rem,2vw,2rem); align-items: center; position: relative; }
 .brand { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0; }
@@ -23,7 +41,52 @@
 .desktopNav { display: flex; align-items: center; gap: clamp(.8rem,1.5vw,2.1rem); margin-inline: auto; }
 .desktopNav a,.headerContact,.mobileMenu { font-size: clamp(.84rem,.95vw,1rem); font-weight: 520; }
 .desktopNav a { padding-block: .75rem; white-space: nowrap; }
-.header a:hover,.header a[aria-current="page"] { text-decoration: underline; text-underline-offset: .32em; }
+/* The text and light trail share the same moving edge. It reverses from
+   the current position if the pointer leaves halfway through a link. */
+.linkLabel {
+  --sweep: 100%;
+  --speed: 220ms;
+  position: relative;
+  display: inline-block;
+  transition: transform .25s ease;
+}
+.header a:is(:hover,:focus-visible,[aria-current="page"]) .linkLabel {
+  --sweep: 0%;
+  --speed: 390ms;
+}
+.header a:is(:hover,:focus-visible) .linkLabel { transform: translateY(-1px); }
+.header nav .linkLabel::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: auto 0 -.32em;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #6fc5f4 0%, #7fd6ff 43%, #fff 49%, transparent 51%) var(--sweep) 50% / 240% 100% no-repeat;
+  filter: drop-shadow(0 0 3px rgb(94 194 255 / 55%));
+  transition: background-position var(--speed) cubic-bezier(.24,.65,.32,1);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .linkLabel {
+    background: linear-gradient(90deg, #94d9ff 0%, #a3e3ff 43%, white 49%, currentColor 55%) var(--sweep) 50% / 240% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: background-position var(--speed) cubic-bezier(.24,.65,.32,1), transform .25s ease;
+  }
+}
+.headerContact { transition: background-color .24s ease, border-color .24s ease; }
+.headerContact:is(:hover,:focus-visible) {
+  border-color: #a1dcff;
+  background-color: rgb(101 186 237 / 10%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .header a:is(:hover,:focus-visible) .linkLabel { transform: none; }
+}
+@media (forced-colors: active) {
+  .linkLabel { -webkit-text-fill-color: currentColor; background: none; }
+  .header a:is(:hover,:focus-visible,[aria-current="page"]) .linkLabel { text-decoration: underline; }
+}
 .desktopNav .productLink { border-left: 1px solid #476077; padding-left: clamp(.8rem,1.55vw,1.8rem); color: #bcd3e1; }
 .headerContact { border: 1px solid #788b9b; border-radius: 2rem; padding: .59rem 1.1rem; white-space: nowrap; }
 .mobileMenu { display: none; }

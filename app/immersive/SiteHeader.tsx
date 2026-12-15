@@ -7,9 +7,22 @@ import styles from "./experience.module.css";
 import { sections } from "./navigation";
 
 export function SiteHeader({ product = false }: { product?: boolean }) {
+  const mast = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDetailsElement>(null);
   const home = product ? "/" : "";
-  const links = sections.map(([label, id]) => <a key={id} href={home + "#" + id}>{label}</a>);
+  const links = sections.map(([label, id]) => <a key={id} href={home + "#" + id}><span className={styles.linkLabel}>{label}</span></a>);
+
+  useEffect(() => {
+    const header = mast.current;
+    const opening = header?.nextElementSibling?.querySelector("section");
+    if (!header || !opening || !("IntersectionObserver" in window)) return;
+    // Keep the glass light over the opening, then darken before pale content reaches the menu.
+    const observer = new IntersectionObserver(([entry]) => {
+      header.toggleAttribute("data-over-opening", entry.isIntersecting);
+    }, { rootMargin: "-100px 0px 0px" });
+    observer.observe(opening);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const details = menu.current;
@@ -37,22 +50,22 @@ export function SiteHeader({ product = false }: { product?: boolean }) {
     };
   }, []);
 
-  const productLink = <Link href="/conecta-base" aria-current={product ? "page" : undefined} className={styles.productLink}>Conecta Base</Link>;
+  const productLink = <Link href="/conecta-base" aria-current={product ? "page" : undefined} className={styles.productLink}><span className={styles.linkLabel}>Conecta Base</span></Link>;
   const contact = product ? "#conversa-conecta" : "#contato";
   return (
-    <header data-site-header className={styles.mast}>
+    <header ref={mast} data-site-header className={styles.mast}>
       <div className={styles.header}>
         <a href={home + "#inicio"} aria-label="ATSOC, início" className={styles.brand}>
           <img src="/logo-transparent.png" alt="ATSOC" width="112" height="43" />
         </a>
         <nav className={styles.desktopNav} aria-label="Navegação principal">{links}{productLink}</nav>
-        <a className={styles.headerContact} href={contact}>Falar com a ATSOC</a>
+        <a className={styles.headerContact} href={contact}><span className={styles.linkLabel}>Falar com a ATSOC</span></a>
         <details className={styles.mobileMenu} ref={menu}>
           <summary>Menu<span aria-hidden="true" className={styles.menuIcon} /></summary>
           <nav aria-label="Navegação do menu" onClick={event => {
             if ((event.target as Element).closest("a") && menu.current) menu.current.open = false;
           }}>
-            {links}{productLink}<a href={contact}>Falar com a ATSOC</a>
+            {links}{productLink}<a href={contact}><span className={styles.linkLabel}>Falar com a ATSOC</span></a>
           </nav>
         </details>
       </div>
