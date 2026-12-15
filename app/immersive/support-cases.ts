@@ -94,14 +94,14 @@ export const cases: SupportCase[] = [
     messages: [
       ["Assinante", "Estou sem conexão desde ontem."],
       ["Técnico", "Vou verificar como está a conexão por aqui."],
-      ["Técnico", "A princípio, está tudo certo com a conexão. Reiniciei o equipamento remotamente. Pode desligar e ligar só o roteador e testar de novo?"],
+      ["Técnico", "A princípio, está tudo certo com a conexão. Apliquei algumas configurações e enviei um comando para reiniciar o equipamento remotamente. Após ligar, pode conectar na rede 5G e verificar se normalizou a conexão, por favor."],
       ["Técnico", "Deu tudo certo por aí?"],
       ["Assinante", "Deu certo. Acho que era o roteador mesmo."],
     ],
     result: "No retorno do técnico, o assinante confirmou que o acesso tinha voltado.",
     record: [
       ["Sintoma", "Falta de conexão desde o dia anterior."],
-      ["Verificação", "A consulta remota não indicou falha aparente. A equipe reiniciou o equipamento à distância e pediu um novo teste após reiniciar o roteador local."],
+      ["Verificação", "A consulta remota não indicou falha aparente. O técnico ajustou as configurações, enviou o comando de reinício remoto e pediu ao assinante que testasse a conexão na rede 5G."],
       ["Desfecho", "Acesso restabelecido. A causa da interrupção não foi confirmada."],
     ],
   },
