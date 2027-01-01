@@ -61,7 +61,7 @@ export default function ConectaBase() {
                 <h2>O que volta <em>para sua equipe?</em></h2>
               </div>
               <div className={s.reply}>
-                <blockquote>“Na sala melhorou. No quarto, a chamada ainda trava.”</blockquote>
+                <blockquote data-quoted>“Na sala melhorou. No quarto, a chamada ainda trava.”</blockquote>
                 <p>Registramos o retorno junto ao histórico da visita. Neste caso, a cobertura no quarto continua pendente. Sinalizamos o ponto à equipe responsável para revisão, conforme o fluxo combinado com o provedor.</p>
               </div>
             </div>

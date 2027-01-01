@@ -105,85 +105,8 @@ function accelerated(gl: WebGL2RenderingContext, size: number) {
   } };
 }
 
-// Software path for browsers with WebGL disabled. Interpolate two pairs of
-// 8-bit channels together so the inner loop allocates no arrays or objects.
-function lerp(a: number, b: number, weight: number) {
-  const mask = 0x00ff00ff, inv = 256 - weight;
-  const rb = (a & mask) * inv + (b & mask) * weight + 0x800080;
-  const ga = ((a >>> 8) & mask) * inv + ((b >>> 8) & mask) * weight + 0x800080;
-  return ((rb >>> 8) & mask) | (ga & 0xff00ff00);
-}
-function sample(pixels: Uint32Array, x: number, y: number, size: number) {
-  const ix = x | 0, iy = y | 0, index = ix + iy * size;
-  const fx = ((x - ix) * 256) | 0, fy = ((y - iy) * 256) | 0;
-  return lerp(lerp(pixels[index], pixels[index + 1], fx),
-              lerp(pixels[index + size], pixels[index + size + 1], fx), fy);
-}
-
-function software(ctx: CanvasRenderingContext2D, size: number) {
-  const staging = document.createElement("canvas");
-  staging.width = staging.height = Math.max(704, 2 * size);
-  const read = staging.getContext("2d", { willReadFrequently: true })!;
-  const frames: Uint32Array[] = [], fields: Float32Array[] = [];
-  const output = ctx.createImageData(size, size);
-  const pixels = new Uint32Array(output.data.buffer);
-  function add(index: number, image: HTMLImageElement) {
-    read.globalCompositeOperation = "copy";
-    read.drawImage(image, 0, 0);
-    if (index === sheetCount) {
-      for (let i = 0; i < views - 1; i++) {
-        const data = read.getImageData(i % 8 * 88, (i >> 3) * 88, 88, 88).data;
-        const field = fields[i] = new Float32Array(88 * 88 * 2);
-        for (let j = 0; j < field.length; j++) {
-          field[j] = (data[(j >> 1) * 4 + j % 2] - 128) * size / (5 * 704);
-        }
-      }
-    } else {
-      for (let i = 0; i < 4; i++) {
-        const data = read.getImageData(i % 2 * size, (i >> 1) * size, size, size).data;
-        frames[index * 4 + i] = new Uint32Array(data.buffer);
-      }
-    }
-  }
-  const row = new Float32Array(88 * 2);
-  const step = 88 / size;
-  function paint(angle: number) {
-    const a = Math.min(Math.floor(angle), views - 2), t = angle - a;
-    const first = frames[a], next = frames[a + 1], field = fields[a];
-    const weight = Math.round(t * t * (3 - 2 * t) * 256);
-    // All views have transparent margins. Keep one full grid cell for sampling.
-    for (let y = Math.ceil(size / 88); y < size - size / 88; y++) {
-      const gy = (y + .5) * step - .5, iy = Math.floor(gy), v = gy - iy;
-      for (let j = 0, k = iy * 176; j < 176; j++, k++) {
-        row[j] = field[k] + v * (field[k + 176] - field[k]);
-      }
-      for (let x = Math.ceil(size / 88); x < size - size / 88; x++) {
-        const gx = (x + .5) * step - .5, p = (gx | 0) * 2, u = gx - p * .5;
-        // Most of the canvas is transparent. No need for sub-pixel
-        // sampling or an extra buffer clear outside the moving object.
-        const index = y * size + x;
-        if (!(row[p] || row[p + 1] || row[p + 2] || row[p + 3])) {
-          pixels[index] = first[index] === next[index] ? first[index] : lerp(first[index], next[index], weight);
-          continue;
-        }
-        const dx = row[p] + u * (row[p + 2] - row[p]);
-        const dy = row[p + 1] + u * (row[p + 3] - row[p + 1]);
-        const from = x - t * dx, top = y - t * dy;
-        pixels[index] = lerp(sample(first, from, top, size), sample(next, from + dx, top + dy, size), weight);
-      }
-    }
-    ctx.putImageData(output, 0, 0);
-  }
-  return { add, paint, dispose() {
-    frames.length = fields.length = 0;
-    staging.width = staging.height = 1;
-  } };
-}
-
 export function createRenderer(canvas: HTMLCanvasElement, size: number) {
   canvas.width = canvas.height = size;
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, stencil: false });
-  if (gl) return accelerated(gl, size);
-  const ctx = canvas.getContext("2d", { alpha: true });
-  return ctx && software(ctx, size);
+  const gl = canvas.getContext("webgl2", { alpha: true, failIfMajorPerformanceCaveat: true, antialias: false, depth: false, stencil: false });
+  return gl ? accelerated(gl, size) : null;
 }

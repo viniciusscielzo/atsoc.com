@@ -85,6 +85,8 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     tw: 0, th: 0, endY: 0, landingX: 0, landingY: 0, depth: 0, deckLift: 0, crowded: false,
   };
   let enabled = false, dirty = true;
+  // Se a rotação 3D for cara, o pôster acompanha o mesmo movimento no compositor.
+  let still = false, frameBudget = 0, frames = 0;
 
   function reset() {
     enabled = false;
@@ -152,12 +154,12 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     parts.intro.style.transform = `translateY(${-opening*(compact ? 9 : 18)}px)`;
 
     const t = ease(.13,.91,p), typeScale = .62 + .38 * t;
-    const startX = Math.min(w - pad*.5 - tw*.31, cx + size*.73);
-    const textX = curve(startX, cx + shiftX*.35, pad + tw/2, t);
+    const startX = Math.min(w - pad - tw*.31, cx + size*.73);
+    const textX = clamp(curve(startX, cx + shiftX*.35, pad + tw/2, t), tw*typeScale/2, w - tw*typeScale/2);
     const textY = curve(cy - size*.16, cy - size*.10 + shiftY*.25, endY, t);
     parts.phrase.style.transform = `translate3d(${textX - tw*typeScale/2}px,${textY - th*typeScale/2}px,0) scale(${typeScale})`;
     // These same two lines travel through the opening and settle at the margin.
-    parts.phrase.style.opacity = String(ease(.145,.29,p));
+    parts.phrase.style.opacity = String(opening);
   }
 
   function tick(now: number) {
@@ -184,6 +186,19 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
       return;
     }
 
+    if (dt > 0) {
+      frameBudget += dt;
+      if (++frames === 8) {
+        if (frameBudget > frames / 24) {
+          still = true;
+          player.dispose();
+          player = null;
+          if (position !== target) raf = requestAnimationFrame(tick);
+          return;
+        }
+        frames = frameBudget = 0;
+      }
+    }
     // The rendered views form an arc. A cosine turns at each end without
     // jumping between the two profiles or restarting when the scroll stops.
     // Follow the display clock. A long task should not fling the microphone
@@ -207,8 +222,8 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     if (enabled && compact !== phone.matches) reset();
     compact = phone.matches;
     const starting = !enabled;
-    const small = compact && ((window.devicePixelRatio || 1) < 1.5 || (device.deviceMemory ?? 8) <= 4);
-    if (!lost) player ??= createPlayer(canvas, small, schedule);
+    const small = compact || (device.deviceMemory ?? 8) <= 4;
+    if (!lost && !still) player ??= createPlayer(canvas, small, schedule);
     enabled = true;
     track.dataset.motion = "on";
     travel = Math.max(1,track.offsetHeight - screen.offsetHeight);

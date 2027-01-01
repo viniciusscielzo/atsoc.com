@@ -2,9 +2,9 @@
   --fibre-start: #70b8d9;
   --fibre-line: #669fbf;
   --fibre-mid: #3b7eaa;
-  --fibre-end: #9acade;
+  --fibre-end: #9ac3de;
   --fibre-glow: #8ac6e4;
-  --fibre-light: #ace0f6;
+  --fibre-light: #acd8f6;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -13,7 +13,7 @@
   opacity: .71;
 }
 .field svg { display: block; width: 100%; height: 100%; }
-.field[data-mirrored] svg { transform: scaleX(-1); }
+.field[data-mirrored] { transform: scaleX(-1); }
 .field[data-signal="paper"] {
   --fibre-start: #658aa1;
   --fibre-line: #7395a9;
@@ -25,28 +25,23 @@
 }
 .field[data-signal="night"] { opacity: .52; }
 .field[data-signal="paper"],.field[data-signal="night"] {
-  mask-image: linear-gradient(to bottom, transparent, black 13%, black 87%, transparent);
+  mask-image: linear-gradient(to bottom in oklch, transparent, black 13%, black 87%, transparent);
 }
 .field[data-signal="closing"] {
   opacity: .62;
-  mask-image: linear-gradient(to bottom, transparent, black 17%, black 100%);
+  mask-image: linear-gradient(to bottom in oklch, transparent, black 17%, black 100%);
 }
-.field[data-signal="hero"] { mask-image: linear-gradient(to top, transparent, black 6%); }
+.field[data-signal="hero"] { mask-image: linear-gradient(to top in oklch, transparent, black 6%); }
 .field[data-signal="page"] { position: fixed; opacity: .5; }
 .upper,.lower { transform-box: view-box; transform-origin: 50% 50%; }
 .pulse path { stroke-dasharray: 3 97; }
 .halo { stroke: var(--fibre-glow); stroke-opacity: .23; stroke-width: 3; }
 .light { stroke: var(--fibre-light); stroke-opacity: .76; stroke-width: 1.1; }
 @media (prefers-reduced-motion: no-preference) {
-  .upper,.lower { animation: drift 19s ease-in-out infinite alternate; }
-  .upper { animation-duration: 24s; animation-delay: -11s; animation-direction: alternate-reverse; }
-  .pulse path { animation: transit 14s linear infinite; }
-  .upper .pulse path { animation-duration: 19s; animation-delay: -7s; }
-  .field[data-mirrored] .lower .pulse path { animation-delay: -5s; }
-  .field:not([data-visible="yes"]) * { animation-play-state: paused; }
+  /* O navegador compõe um único plano de fibras, sem repintar cada traço. */
+  .field[data-visible="yes"] > svg { animation: drift 19s ease-in-out infinite alternate; }
 }
-@keyframes drift { from { transform: translate(-1.4%, .5%) rotate(-.9deg); } to { transform: translate(1.5%, -2.5%) rotate(1.5deg); } }
-@keyframes transit { from { stroke-dashoffset: 102; } to { stroke-dashoffset: 2; } }
+@keyframes drift { from { transform: translate3d(-1.4%, .5%, 0) rotate(-.9deg); } to { transform: translate3d(1.5%, -2.5%, 0) rotate(1.5deg); } }
 @media (max-width: 700px) {
   .field { opacity: .53; }
   .field[data-signal="paper"] { opacity: .57; }
