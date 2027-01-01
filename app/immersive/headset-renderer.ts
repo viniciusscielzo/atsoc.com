@@ -105,8 +105,60 @@ function accelerated(gl: WebGL2RenderingContext, size: number) {
   } };
 }
 
-export function createRenderer(canvas: HTMLCanvasElement, size: number) {
+export function createRenderer(canvas: HTMLCanvasElement, fallback: HTMLCanvasElement, size: number) {
   canvas.width = canvas.height = size;
   const gl = canvas.getContext("webgl2", { alpha: true, failIfMajorPerformanceCaveat: true, antialias: false, depth: false, stencil: false });
-  return gl ? accelerated(gl, size) : null;
+  let gpu = gl && !gl.isContextLost() ? accelerated(gl, size) : null;
+  // A WebGL canvas cannot switch to 2D. Keep the same 48 angles available
+  // for the second surface, even if the graphics context is lost mid-turn.
+  const sheets: HTMLImageElement[] = [];
+  const side = Math.min(448, size);
+  let ctx: CanvasRenderingContext2D | null = null;
+  function switchTo2D() {
+    gpu?.dispose();
+    gpu = null;
+    if (!ctx) {
+      fallback.width = fallback.height = side;
+      ctx = fallback.getContext("2d");
+    }
+  }
+  if (!gpu) switchTo2D();
+  function draw(frame: number, opacity: number) {
+    if (!ctx || opacity === 0) return;
+    const sheet = sheets[frame >> 2], w = sheet.naturalWidth / 2;
+    ctx.globalAlpha = opacity;
+    ctx.drawImage(sheet, (frame & 1) * w, ((frame >> 1) & 1) * w, w, w, 0, 0, side, side);
+  }
+  return {
+    get accelerated() { return !!gpu; },
+    switchTo2D,
+    add(index: number, image: HTMLImageElement) {
+      if (index < sheetCount) sheets[index] = image;
+      try { gpu?.add(index, image); } catch { switchTo2D(); }
+    },
+    paint(angle: number) {
+      if (gpu) {
+        gpu.paint(angle);
+        if (!canvas.hasAttribute("data-ready")) canvas.dataset.ready = "";
+      } else if (ctx) {
+        const a = Math.min(Math.floor(angle), views - 2);
+        const t = angle - a;
+        ctx.clearRect(0, 0, side, side);
+        ctx.globalCompositeOperation = "source-over";
+        draw(a, 1 - t);
+        ctx.globalCompositeOperation = "lighter";
+        draw(a + 1, t);
+        if (!fallback.hasAttribute("data-ready")) {
+          delete canvas.dataset.ready;
+          fallback.dataset.ready = "";
+        }
+      }
+    },
+    dispose() {
+      gpu?.dispose();
+      sheets.length = 0;
+      delete canvas.dataset.ready;
+      delete fallback.dataset.ready;
+    },
+  };
 }

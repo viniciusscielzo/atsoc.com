@@ -14,11 +14,10 @@ function curve(a: number, middle: number, b: number, t: number) {
 type Network = EventTarget & { saveData?: boolean; effectiveType?: string };
 type Device = Navigator & { deviceMemory?: number; connection?: Network };
 
-function createPlayer(canvas: HTMLCanvasElement, compact: boolean, wake: () => void) {
+function createPlayer(canvas: HTMLCanvasElement, fallback: HTMLCanvasElement, compact: boolean, wake: () => void) {
   const size = compact ? 448 : 704;
-  const renderer = createRenderer(canvas, size);
-  if (!renderer) return null;
-  let active = true, ready = false, shown = false;
+  const renderer = createRenderer(canvas, fallback, size);
+  let active = true, ready = false;
   let next = 0;
   const urls = ["/immersive/turn-vectors.webp", ...Array.from({ length: sheetCount }, (_, i) =>
     `/immersive/${compact ? "compact" : "wide"}/${String(i).padStart(2, "0")}.webp`
@@ -36,16 +35,23 @@ function createPlayer(canvas: HTMLCanvasElement, compact: boolean, wake: () => v
   const load = async () => {
     while (active && next < urls.length) {
       const i = next++;
-      const image = await decode(urls[i]).catch(() => active ? decode(urls[i]) : null);
-      if (!active || !image) return;
-      renderer.add(i === 0 ? sheetCount : i - 1, image);
+      if (i === 0 && !renderer.accelerated) continue;
+      const image = await decode(urls[i]).catch(() => {
+        if (!active) return null;
+        if (i === 0) {
+          renderer.switchTo2D();
+          return null;
+        }
+        const alternate = compact ? urls[i].replace("/compact/", "/wide/") : urls[i].replace("/wide/", "/compact/");
+        return decode(alternate);
+      });
+      if (active && image) renderer.add(i === 0 ? sheetCount : i - 1, image);
     }
   };
   const dispose = () => {
     if (!active) return;
     active = ready = false;
     renderer.dispose();
-    delete canvas.dataset.ready;
   };
   Promise.all([load(), load(), load()]).then(() => {
     if (!active) return;
@@ -55,15 +61,14 @@ function createPlayer(canvas: HTMLCanvasElement, compact: boolean, wake: () => v
 
   return {
     get ready() { return ready; },
-    paint(angle: number) {
-      renderer.paint(angle);
-      if (!shown) { canvas.dataset.ready = ""; shown = true; }
-    },
+    get accelerated() { return renderer.accelerated; },
+    switchTo2D: renderer.switchTo2D,
+    paint: renderer.paint,
     dispose,
   };
 }
 
-export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, canvas: HTMLCanvasElement) {
+export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, canvas: HTMLCanvasElement, fallback: HTMLCanvasElement) {
   const stage = screen.querySelector<HTMLElement>("[data-stage]");
   const mount = screen.querySelector<HTMLElement>("[data-mount]");
   const product = screen.querySelector<HTMLElement>("[data-product]");
@@ -76,8 +81,8 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
   const phone = matchMedia("(max-width: 700px)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const device = navigator as Device;
-  let compact = phone.matches, disposed = false, lost = false;
-  let player: ReturnType<typeof createPlayer> = null;
+  let compact = phone.matches, disposed = false, pinned = false;
+  let player: ReturnType<typeof createPlayer> | null = null;
   let raf = 0, last = 0, position = 0, angle = 0, phase = 0;
   let origin = 0, travel = 1, tail = 1;
   let layout = {
@@ -85,11 +90,11 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     tw: 0, th: 0, endY: 0, landingX: 0, landingY: 0, depth: 0, deckLift: 0, crowded: false,
   };
   let enabled = false, dirty = true;
-  // Se a rotação 3D for cara, o pôster acompanha o mesmo movimento no compositor.
-  let still = false, frameBudget = 0, frames = 0;
+  let frameBudget = 0, frames = 0;
 
   function reset() {
     enabled = false;
+    frames = frameBudget = 0;
     cancelAnimationFrame(raf); raf = 0;
     player?.dispose(); player = null; angle = 0; phase = 0;
     delete track.dataset.motion;
@@ -113,7 +118,7 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     if (!enabled || disposed) return;
     // A jump to the top must restore the DOM even when the browser has
     // stopped the animation clock or suspended the WebGL context.
-    if (offsetFromStart() === 0 && (position !== 0 || dirty)) {
+    if (pinned && offsetFromStart() === 0 && (position !== 0 || dirty)) {
       position = 0;
       compose(0, 0, 0);
       dirty = false;
@@ -166,7 +171,8 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     raf = 0;
     if (!enabled || disposed || document.hidden) return;
     const offset = offsetFromStart();
-    const target = clamp(offset, 0, travel + tail);
+    if (!pinned && offset >= travel) return;
+    const target = pinned ? clamp(offset, 0, travel + tail) : 0;
     const moving = position !== target;
     if (!dirty && !moving && position === travel + tail) return;
     const dt = clamp((now - last) / 1000, 0, .1);
@@ -174,7 +180,7 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     position += (target - position) * (1 - Math.exp(-dt / .078));
     if (Math.abs(position - target) < .15 || offset >= travel + tail + layout.depth) position = target;
     const fall = ease(travel * .79, travel + tail, position);
-    if (moving || dirty) {
+    if (pinned && (moving || dirty)) {
       compose(clamp(position / travel), fall, Math.max(0, target - travel));
       dirty = false;
     }
@@ -186,16 +192,12 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
       return;
     }
 
-    if (dt > 0) {
+    // If interpolation is too expensive, keep turning with the same
+    // phase and angle on a smaller canvas instead of stopping the player.
+    if (player.accelerated && dt > 0) {
       frameBudget += dt;
-      if (++frames === 8) {
-        if (frameBudget > frames / 24) {
-          still = true;
-          player.dispose();
-          player = null;
-          if (position !== target) raf = requestAnimationFrame(tick);
-          return;
-        }
+      if (++frames === 12) {
+        if (frameBudget > frames / 24) player.switchTo2D();
         frames = frameBudget = 0;
       }
     }
@@ -203,7 +205,7 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     // jumping between the two profiles or restarting when the scroll stops.
     // Follow the display clock. A long task should not fling the microphone
     // across the screen on the first frame after the interruption.
-    phase = (phase + Math.min(dt, .04) * Math.PI / 7) % (Math.PI * 2);
+    phase = (phase + Math.min(dt, .075) * Math.PI / 5) % (Math.PI * 2);
     const turn = phase + Math.PI * (.88 * position / travel + .7 * fall);
     const goal = (views - 1) * (1 - Math.cos(turn)) / 2;
     angle += clamp(goal - angle, -105 * dt, 105 * dt);
@@ -215,16 +217,25 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     const inset = parts.header.offsetHeight;
     origin = track.getBoundingClientRect().top + window.scrollY - inset;
     const slow = device.connection?.saveData || /(^|-)2g$/.test(device.connection?.effectiveType || "");
-    if (reduced.matches || slow || (device.deviceMemory ?? 4) <= 2 || screen.offsetHeight > innerHeight - inset + 5) {
+    if (reduced.matches) {
       if (enabled) reset();
       return;
     }
-    if (enabled && compact !== phone.matches) reset();
+    // Only the sticky scroll sequence needs the entire hero to fit.
+    const fits = screen.offsetHeight <= innerHeight - inset + 5;
+    if (enabled && (compact !== phone.matches || pinned !== fits)) reset();
+    pinned = fits;
     compact = phone.matches;
     const starting = !enabled;
-    const small = compact || (device.deviceMemory ?? 8) <= 4;
-    if (!lost && !still) player ??= createPlayer(canvas, small, schedule);
+    const small = compact || slow || (device.deviceMemory ?? 8) <= 4;
+    player ??= createPlayer(canvas, fallback, small, schedule);
     enabled = true;
+    if (!pinned) {
+      position = 0;
+      travel = Math.max(1, screen.offsetHeight);
+      syncScroll();
+      return;
+    }
     track.dataset.motion = "on";
     travel = Math.max(1,track.offsetHeight - screen.offsetHeight);
     const box = parts.stage.getBoundingClientRect(), cradle = parts.mount.getBoundingClientRect();
@@ -257,17 +268,10 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
   }
   function contextLost(event: Event) {
     event.preventDefault();
-    lost = true;
-    // Only the renderer is unavailable. Keep the scroll scene and poster.
-    player?.dispose(); player = null;
+    player?.switchTo2D();
     syncScroll();
   }
-  function restored() {
-    lost = false;
-    configure();
-  }
   canvas.addEventListener("webglcontextlost", contextLost);
-  canvas.addEventListener("webglcontextrestored", restored);
   const observer = new ResizeObserver(configure);
   [parts.header,screen,parts.stage,parts.phrase,parts.deck].forEach(el=>observer.observe(el));
   window.addEventListener("scroll",syncScroll,{passive:true});
@@ -284,7 +288,6 @@ export function bindHeadsetScroll(track: HTMLElement, screen: HTMLDivElement, ca
     disposed = true;
     observer.disconnect();
     canvas.removeEventListener("webglcontextlost", contextLost);
-    canvas.removeEventListener("webglcontextrestored", restored);
     window.removeEventListener("scroll",syncScroll);
     window.removeEventListener("scrollend",syncScroll);
     window.removeEventListener("resize",configure);

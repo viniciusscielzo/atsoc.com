@@ -9,10 +9,11 @@ export default function ImmersiveHero({ contact }: { contact: string }) {
   const track = useRef<HTMLElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const fallback = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (track.current && screen.current && canvas.current) {
-      return bindHeadsetScroll(track.current, screen.current, canvas.current);
+    if (track.current && screen.current && canvas.current && fallback.current) {
+      return bindHeadsetScroll(track.current, screen.current, canvas.current, fallback.current);
     }
   }, []);
 
@@ -38,6 +39,7 @@ export default function ImmersiveHero({ contact }: { contact: string }) {
                 <img className={styles.poster} src="/immersive/headset.webp" width="1200" height="1200" fetchPriority="high" alt="Headset de atendimento ATSOC em couro azul-marinho e alumínio escovado" />
               </picture>
               <canvas ref={canvas} className={styles.frames} aria-hidden="true" />
+              <canvas ref={fallback} className={styles.frames} aria-hidden="true" />
             </div>
           </div>
         </div>

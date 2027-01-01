@@ -54,8 +54,20 @@
   .page h2,.inquiry h2 { max-width: 17ch; }
 }
 .when > .frame { padding-bottom: clamp(3rem,5vw,6rem); }
-.followUp .frame { padding-top: 0; }
-.followUp .frame > div { padding-top: 2rem; border-top: 1px solid #adbec8; }
-.reply blockquote { font: 400 clamp(1.8rem,2.7vw,3rem)/1.14 Georgia,serif; margin: 0 0 1.3rem; letter-spacing: -.035em; }
-.reply p { color: #425d70; line-height: 1.6; }
-@media (max-width: 760px) { .followUp .frame .reply { padding-top: 0; border: 0; } }
+.followUp { scroll-margin-block-start: calc(var(--mast-height) + 1rem); }
+.followUp .frame { display: block; padding-top: 0; }
+.reply { padding-top: clamp(2rem,3vw,3rem); border-top: 1px solid #adbec8; text-align: center; }
+.page .reply h2 { max-width: none; margin-top: .9rem; text-wrap: balance; }
+.reply h2 + p {
+  max-width: 74ch; margin: 1.25rem auto 0;
+  color: #425d70; line-height: 1.6; text-wrap: balance;
+}
+.reply blockquote[data-quoted] {
+  margin: clamp(1.8rem,3vw,3rem) 0 0;
+  font: 400 clamp(1.75rem,2.7vw,3rem)/1.2 Georgia,serif;
+  letter-spacing: -.035em; text-wrap: balance;
+}
+@supports not (hanging-punctuation: first) {
+  /* Match the opening quote's negative indent on the closing side. */
+  .reply blockquote::after { content: ""; margin-inline-end: -.42em; }
+}

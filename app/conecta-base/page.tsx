@@ -54,15 +54,13 @@ export default function ConectaBase() {
               <div key={title}><dt>{title}</dt><dd>{description}</dd></div>
             ))}</dl>
           </div>
-          <div className={s.followUp}>
+          <div id="depois-do-contato" className={s.followUp}>
             <div className={s.frame}>
-              <div>
+              <div className={s.reply}>
                 <p className={s.overline}>Depois do contato · Exemplo</p>
                 <h2>O que volta <em>para sua equipe?</em></h2>
-              </div>
-              <div className={s.reply}>
-                <blockquote data-quoted>“Na sala melhorou. No quarto, a chamada ainda trava.”</blockquote>
                 <p>Registramos o retorno junto ao histórico da visita. Neste caso, a cobertura no quarto continua pendente. Sinalizamos o ponto à equipe responsável para revisão, conforme o fluxo combinado com o provedor.</p>
+                <blockquote data-quoted>“Na sala melhorou. No quarto, a chamada ainda trava.”</blockquote>
               </div>
             </div>
           </div>
